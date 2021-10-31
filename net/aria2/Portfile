@@ -59,9 +59,9 @@ configure.args      --with-libiconv-prefix=${prefix} \
                     --without-sqlite3
 
 post-destroot {
-    xinstall -d "${destroot}${prefix}/etc/bash_completion.d"
-    xinstall -m 644 "${destroot}${prefix}/share/doc/aria2/bash_completion/aria2c" \
-        "${destroot}${prefix}/etc/bash_completion.d/aria2c"
+    xinstall -d -m 0755 "${destroot}${prefix}/share/bash-completion/completions"
+    xinstall -m 0644 "${destroot}${prefix}/share/doc/aria2/bash_completion/aria2c" \
+        "${destroot}${prefix}/share/bash-completion/completions/aria2c"
     file delete -force "${destroot}${prefix}/share/doc/aria2/bash_completion"
 }
 
