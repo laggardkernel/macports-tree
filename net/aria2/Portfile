@@ -14,7 +14,7 @@ license             {GPL-2+ OpenSSLException}
 description         download utility with resuming and segmented downloading
 long_description    aria2 is a download utility with resuming and segmented \
                     downloading. Supported protocols are HTTP/HTTPS/FTP/BitTorrent.
-                    
+
 use_xz              yes
 
 checksums           rmd160  dcde8da73d2300528d9cef8cc7bcbbbfb101e811 \

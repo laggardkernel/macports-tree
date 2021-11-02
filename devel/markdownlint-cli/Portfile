@@ -1,0 +1,42 @@
+# -*- coding: utf-8; mode: tcl; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*- vim:fenc=utf-8:ft=tcl:et:sw=4:ts=4:sts=4
+
+PortSystem          1.0
+PortGroup           github 1.0
+
+name                markdownlint-cli
+version             0.29.0
+license             MIT
+platforms           darwin
+categories          devel
+maintainers         {@laggardkernel}
+description         MarkdownLint Command Line Interface
+long_description    Command Line Interface for MarkdownLint
+homepage            https://github.com/igorshubovych/markdownlint-cli
+
+master_sites        https://registry.npmjs.org/${name}/-/
+distfiles           ${name}-${version}.tgz
+checksums           rmd160  cdcef21a841de3918d5665a6039619ede2c973f5 \
+                    sha256  75f15ed98505c356713f31502c582293071f4d8bc88ca4517f7b14d1dbcc389a \
+                    size    7267
+
+livecheck.type      regex
+livecheck.url       https://www.npmjs.com/package/${name}?activeTab=versions
+livecheck.regex     {href=.*?/package/markdownlint-cli/v/(\d+(?:\.\d+)+)"}
+
+depends_build-append    port:nodejs16 port:npm8
+depends_run-append      port:nodejs16
+
+extract             {}
+configure           {}
+
+build {
+    file mkdir ${workpath}/npm_cache
+    file mkdir ${worksrcpath}/libexec
+    system "${prefix}/bin/npm install -ddd --global --build-from-source --cache=${workpath}/npm_cache --prefix=${worksrcpath}/libexec ${distpath}/${distfiles}"
+}
+
+destroot {
+    file rename ${worksrcpath}/libexec ${destroot}${prefix}/libexec/${name}
+    ln -s ${prefix}/libexec/${name}/bin/markdownlint \
+        ${destroot}${prefix}/bin/markdownlint
+}
