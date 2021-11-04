@@ -1,0 +1,140 @@
+# -*- coding  utf-8; mode  tcl; tab-width  4; indent-tabs-mode  nil; c-basic-offset  4 -*- vim: fenc=utf-8 ft=tcl et sw=4 ts=4 sts=4 fdm=marker fdl=0
+
+PortSystem          1.0
+PortGroup           github 1.0
+
+name                unblock-netease-music
+categories          www
+supported_archs     noarch
+license             MIT
+maintainers         {@laggardkernel} openmaintainer
+
+description         Revive unavailable songs for Netease Cloud Music
+long_description    反代音源解锁网易云音乐客户端变灰歌曲
+# homepage            https://github.com/nondanee/UnblockNeteaseMusic
+# homepage            https://github.com/1715173329/UnblockNeteaseMusic
+homepage            https://github.com/UnblockNeteaseMusic/server
+
+github.setup        UnblockNeteaseMusic server 0.27.0-beta.9 v
+checksums           rmd160  caeca189ff8067f78603ebcd3e224c94b4ceb23b \
+                    sha256  28ece65282b6aa4dc9137d95e8cb444f3b14f3e8b137ce44345acc7eb9665316 \
+                    size    422764
+
+depends_build       path:bin/yarn:yarn
+depends_run         path:bin/node:nodejs16
+
+use_configure       no
+
+variant development description {Install node_modules} {}
+default_variants    +development
+
+patch {
+    reinplace {s|5 * 1e3|8 * 1e3|} ${worksrcpath}/src/provider/select.js
+    # precompiled entries are included starting from 0.27
+    reinplace {s|5 * 1e3|8 * 1e3|} ${worksrcpath}/precompiled/app.js
+}
+
+build {
+    if {[variant_isset development]} {
+        file mkdir ${workpath}/yarn_cache
+        # NOTE: It cost a lot time during tar bzip2 because the 
+        system "cd ${worksrcpath} && yarn --cache-folder ${workpath}/yarn_cache install"
+    }
+}
+
+destroot {
+    # NOTE: ${worksrcpath} is a link to the unpacked dir
+    xinstall -d -m 0755 ${destroot}${prefix}/libexec/${name}/lib
+    move {*}[glob ${worksrcpath}/*] ${destroot}${prefix}/libexec/${name}/lib
+
+    xinstall -d -m 0755 ${destroot}${prefix}/libexec/${name}/bin
+    set outfile [open "${destroot}${prefix}/libexec/${name}/bin/unblock-nm" w 0755]
+    puts ${outfile} "#!/bin/bash"
+    puts ${outfile} {${prefix}/bin/node "${prefix}/libexec/${name}/lib/app.js" "$@"}
+    close ${outfile}
+    set outfile [open "${destroot}${prefix}/libexec/${name}/bin/unblock-nm-bridge" w 0755]
+    puts ${outfile} "#!/bin/bash"
+    puts ${outfile} {${prefix}/bin/node "${prefix}/libexec/${name}/lib/bridge.js" "$@"}
+    close ${outfile}
+
+    foreach helper {unblock-nm unblock-nm-bridge} {
+        ln -s ${prefix}/libexec/${name}/bin/${helper} \
+            ${destroot}${prefix}/bin/${helper}
+    }
+}
+
+post-destroot {
+    # 'daemondo' is limited, use raw plist to pass env {{{
+    xinstall -d -m 0755 ${prefix}/var/log/unblock-netease-music
+    xinstall -d -o root -g wheel -m 0755 ${destroot}${prefix}/etc/LaunchDaemons/org.macports.${name}
+    set plist [open "${destroot}${prefix}/etc/LaunchDaemons/org.macports.${name}/org.macports.${name}.plist" w 0644]
+
+    puts ${plist} "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+    puts ${plist} "<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">"
+    puts ${plist} "<plist version=\"1.0\">"
+    puts ${plist} "  <dict>"
+    puts ${plist} "    <key>Label</key>"
+    puts ${plist} "    <string>org.macports.${name}</string>"
+    puts ${plist} "    <key>EnvironmentVariables</key>"
+    puts ${plist} "    <dict>"
+    if {[variant_isset development]} {
+        puts ${plist} "      <key>DEVELOPMENT</key>"
+        puts ${plist} "      <string>true</string>"
+    }
+    puts ${plist} "      <key>ENABLE_LOCAL_VIP</key>"
+    puts ${plist} "      <string>true</string>"
+    puts ${plist} "      <key>JSON_LOG</key>"
+    puts ${plist} "      <string>true</string>"
+    puts ${plist} "    </dict>"
+    puts ${plist} "    <key>ProgramArguments</key>"
+    puts ${plist} "      <array>"
+    puts ${plist} "        <string>${prefix}/bin/node</string>"
+    puts ${plist} "        <string>${prefix}/libexec/${name}/lib/app.js</string>"
+    puts ${plist} "        <string>-a</string>"
+    puts ${plist} "        <string>127.0.0.1</string>"
+    puts ${plist} "        <string>-p</string>"
+    puts ${plist} "        <string>16300:16301</string>"
+    puts ${plist} "        <string>-e</string>"
+    puts ${plist} "        <string>https://music.163.com</string>"
+    puts ${plist} "        <string>-f</string>"
+    puts ${plist} "        <string>223.252.199.66</string>"
+    puts ${plist} "        <string>-o</string>"
+    puts ${plist} "        <string>pyncmd</string>"
+    puts ${plist} "        <string>kuwo</string>"
+    puts ${plist} "      </array>"
+    puts ${plist} "      <key>Disabled</key>"
+    puts ${plist} "      <true/>"
+    puts ${plist} "      <key>RunAtLoad</key>"
+    puts ${plist} "      <true/>"
+    puts ${plist} "      <key>KeepAlive</key>"
+    puts ${plist} "      <true/>"
+    puts ${plist} "      <key>StandardOutPath</key>"
+    puts ${plist} "      <string>${prefix}/var/log/${name}/access.log</string>"
+    puts ${plist} "      <key>StandardErrorPath</key>"
+    puts ${plist} "      <string>${prefix}/var/log/${name}/access.log</string>"
+    puts ${plist} "    </dict>"
+    puts ${plist} "</plist>"
+    close ${plist}
+    # }}}
+}
+
+startupitem.name        unblock-netease-music
+startupitem.create      yes
+startupitem.install     yes
+startupitem.location    LaunchDaemons
+# startupitem.logevents   yes
+# startupitem.logfile     ${prefix}/var/log/${name}/access.log
+# startupitem.executable  DEVELOPMENT=true ENABLE_LOCAL_VIP=true JSON_LOG=true \
+#                         ${prefix}/bin/node ${prefix}/libexec/${name}/lib/app.js \
+#                         -a 127.0.0.1 -p 16300:16301 \
+#                         -e https://music.163.com -f 223.252.199.66 \
+#                         -o pyncmd kuwo
+
+notes "
+https://github.com/UnblockNeteaseMusic/server
+Service listens on 16300, 16301 by default. Options are written in
+
+    /Library/LaunchDaemons/org.macports.${name}.plist
+
+Current provider order set in the service is: pyncmd, kuwo
+"
