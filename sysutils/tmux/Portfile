@@ -3,17 +3,15 @@
 PortSystem      1.0
 PortGroup       github 1.0
 
-name            tmux
+github.setup    tmux tmux 3.2a
 if {${subport} eq ${name}} {
-    version         3.2a
     revision        0
     conflicts       tmux-devel
 }
 subport tmux-devel {
-    set             git_commit c769043
-    set             git_date   20211029
-    version         3.4-${git_date}
-    revision        0
+    set             git_date   20211104
+    set             git_commit 77fc7ac3be1320a02cf82c329d0031a472b8cf8f
+    version         ${git_date}-[string range ${git_commit} 0 6]
     fetch.type      git
     git.url         --depth 1000 https://github.com/tmux/tmux.git
     git.branch      ${git_commit}
@@ -79,6 +77,14 @@ post-destroot {
     xinstall -m 0644 ${filespath}/tmux.vim ${destroot}${prefix}/share/vim/vimfiles/syntax
     xinstall -m 0755 -d ${destroot}${prefix}/share/vim/vimfiles/ftdetect
     xinstall -m 0644 ${filespath}/ftdetect-tmux.vim ${destroot}${prefix}/share/vim/vimfiles/ftdetect/tmux.vim
+}
+
+
+variant fps_60 description {Add GNU MP functions} {
+    post-patch {
+        # 1_000_000/fps
+        reinplace {s|^#define TTY_BLOCK_INTERVAL .*$|#define TTY_BLOCK_INTERVAL 16667 /* 60 fps */|} ${worksrcpath}/tty.c
+    } 
 }
 
 notes "If you want integration with system pasteboard consider installing port tmux-pasteboard as well"
