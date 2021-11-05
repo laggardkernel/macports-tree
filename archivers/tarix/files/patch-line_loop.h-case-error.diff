@@ -1,0 +1,13 @@
+--- src/lineloop.h
++++ src/lineloop.h
+@@ -17,8 +17,8 @@
+  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+  */
+ 
+-#ifndef __LINeLoop_H__
+-#define __LINELOOP_H
++#ifndef __LINELOOP_H__
++#define __LINELOOP_H__
+ 
+ typedef int (*lineprocessor_t)(char *line, void *data);
+ 

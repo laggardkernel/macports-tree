@@ -1,0 +1,24 @@
+--- src/fuse_rofs.c
++++ src/fuse_rofs.c
+@@ -53,10 +53,17 @@ static int tarix_write(const char *path, const char *buf, size_t size,
+   return -EROFS;
+ }
+
+-static int tarix_setxattr(const char *path, const char *name,
+-    const char *value, size_t size, int flags) {
+-  return -EROFS;
+-}
++#ifdef __APPLE__
++    static int tarix_setxattr(const char *path, const char *name,
++        const char *value, size_t size, int flags, uint32_t position) {
++    return -EROFS;
++    }
++#else
++    static int tarix_setxattr(const char *path, const char *name,
++        const char *value, size_t size, int flags) {
++    return -EROFS;
++    }
++#endif
+
+ static int tarix_create(const char *path, mode_t mode,
+     struct fuse_file_info *fi) {

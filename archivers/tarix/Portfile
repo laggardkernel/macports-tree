@@ -1,0 +1,48 @@
+# -*- coding  utf-8; mode  tcl; tab-width  4; indent-tabs-mode  nil; c-basic-offset  4 -*- vim: fenc=utf-8 ft=tcl et sw=4 ts=4 sts=4 fdm=marker fdl=0
+
+PortSystem          1.0
+PortGroup           github 1.0
+
+github.setup        fastcat tarix 1.0.9 tarix-
+categories          archivers
+supported_archs     noarch
+license             GPL-2.0
+maintainers         {@laggardkernel} openmaintainer
+
+description         Tarix, Tar Indexer
+long_description    tarix is a program for indexing tar archives so that selective extraction \
+                    can be done rapidly, especially on slow devices like tape drives, providing \
+                    that you can seek to arbitrary locations (at least on 512 byte boundaries) \
+                    within the tar archive.
+homepage            https://github.com/fastcat/tarix
+
+github.tarball_from archive
+checksums           rmd160  a92562931e804b253fa86b440066c0fad88c8a7a \
+                    sha256  282fb508e2c4a402d62386259e00bbae2f4dd32cc8542060c1dde1d7586ee5d7 \
+                    size    37893
+
+depends_lib         port:glib2
+# setxattr declaration is not compatible with macOS fuse
+patchfiles          patch-line_loop.h-case-error.diff \
+                    patch-src_fuse_rofs.c.diff \
+
+use_configure       no
+
+destroot {
+    xinstall -d -m 0755 ${destroot}${prefix}/bin
+    xinstall -m 0755 {*}[glob ${worksrcpath}/bin/*${name}*] ${destroot}${prefix}/bin
+
+    xinstall -d -m 0755 ${destroot}${prefix}/share/doc/${name}
+    foreach doc_file [list ChangeLog QuickStart README] {
+        xinstall -m 0644 ${worksrcpath}/${doc_file} ${destroot}${prefix}/share/doc
+    }
+}
+
+variant fuse description {Build with fuse support} {
+    depends_lib.append  port:macfuse
+}
+
+notes "
+For some simple examples of how to use it, see the
+    ${prefix}/share/doc/${name}/QuickStart
+"
