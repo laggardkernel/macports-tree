@@ -9,8 +9,8 @@ if {${subport} eq ${name}} {
     conflicts       tmux-devel
 }
 subport tmux-devel {
-    set             git_date   20211104
-    set             git_commit 77fc7ac3be1320a02cf82c329d0031a472b8cf8f
+    set             git_date   20111111
+    set             git_commit 10b3cd17fa94e3ac129080e68c69d2130b015fb2
     version         ${git_date}-[string range ${git_commit} 0 6]
     fetch.type      git
     git.url         --depth 1000 https://github.com/tmux/tmux.git
@@ -80,7 +80,7 @@ post-destroot {
 }
 
 
-variant fps_60 description {Add GNU MP functions} {
+variant fps_60 description {Always force 60 fps} {
     post-patch {
         # 1_000_000/fps
         reinplace {s|^#define TTY_BLOCK_INTERVAL .*$|#define TTY_BLOCK_INTERVAL 16667 /* 60 fps */|} ${worksrcpath}/tty.c
