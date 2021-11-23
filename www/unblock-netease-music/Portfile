@@ -16,6 +16,7 @@ long_description    反代音源解锁网易云音乐客户端变灰歌曲
 homepage            https://github.com/UnblockNeteaseMusic/server
 
 github.setup        UnblockNeteaseMusic server 0.27.0-beta.9 v
+revision            1
 checksums           rmd160  caeca189ff8067f78603ebcd3e224c94b4ceb23b \
                     sha256  28ece65282b6aa4dc9137d95e8cb444f3b14f3e8b137ce44345acc7eb9665316 \
                     size    422764
@@ -29,9 +30,11 @@ variant development description {Install node_modules} {}
 default_variants    +development
 
 patch {
-    reinplace {s|5 * 1e3|8 * 1e3|} ${worksrcpath}/src/provider/select.js
+    reinplace {s|5 \* 1e3|8 \* 1e3|} ${worksrcpath}/src/provider/select.js
     # precompiled entries are included starting from 0.27
-    reinplace {s|5 * 1e3|8 * 1e3|} ${worksrcpath}/precompiled/app.js
+    reinplace {s|5 \* 1e3|8 \* 1e3|} ${worksrcpath}/precompiled/app.js
+    # 0.27.0-b9
+    reinplace {s|< 5000|< 8000|} ${worksrcpath}/precompiled/app.js
 }
 
 build {
@@ -97,7 +100,7 @@ post-destroot {
     puts ${plist} "        <string>-e</string>"
     puts ${plist} "        <string>https://music.163.com</string>"
     puts ${plist} "        <string>-f</string>"
-    puts ${plist} "        <string>223.252.199.66</string>"
+    puts ${plist} "        <string>59.111.160.195</string>"
     puts ${plist} "        <string>-o</string>"
     puts ${plist} "        <string>pyncmd</string>"
     puts ${plist} "        <string>kuwo</string>"
@@ -127,7 +130,7 @@ startupitem.location    LaunchDaemons
 # startupitem.executable  DEVELOPMENT=true ENABLE_LOCAL_VIP=true JSON_LOG=true \
 #                         ${prefix}/bin/node ${prefix}/libexec/${name}/lib/app.js \
 #                         -a 127.0.0.1 -p 16300:16301 \
-#                         -e https://music.163.com -f 223.252.199.66 \
+#                         -e https://music.163.com -f 59.111.160.195 \
 #                         -o pyncmd kuwo
 
 notes "
@@ -138,3 +141,10 @@ Service listens on 16300, 16301 by default. Options are written in
 
 Current provider order set in the service is: pyncmd, kuwo
 "
+
+# IPs
+# - old: 223.252.199.66
+# - new: 59.111.160.195, 59.111.160.197
+# Match: https://github.com/nondanee/UnblockNeteaseMusic/issues/372#issuecomment-583751043
+# 0.27.x, UnblockNeteaseMusic/server
+# minimal Node.js version 12. https://github.com/UnblockNeteaseMusic/server/discussions/254
