@@ -16,7 +16,7 @@ long_description    反代音源解锁网易云音乐客户端变灰歌曲
 homepage            https://github.com/UnblockNeteaseMusic/server
 
 github.setup        UnblockNeteaseMusic server 0.27.0-beta.9 v
-revision            1
+revision            2
 checksums           rmd160  caeca189ff8067f78603ebcd3e224c94b4ceb23b \
                     sha256  28ece65282b6aa4dc9137d95e8cb444f3b14f3e8b137ce44345acc7eb9665316 \
                     size    422764
@@ -53,11 +53,11 @@ destroot {
     xinstall -d -m 0755 ${destroot}${prefix}/libexec/${name}/bin
     set outfile [open "${destroot}${prefix}/libexec/${name}/bin/unblock-nm" w 0755]
     puts ${outfile} "#!/bin/bash"
-    puts ${outfile} {${prefix}/bin/node "${prefix}/libexec/${name}/lib/app.js" "$@"}
+    puts ${outfile} "'${prefix}/bin/node' '${prefix}/libexec/${name}/lib/app.js' \"$@\""
     close ${outfile}
     set outfile [open "${destroot}${prefix}/libexec/${name}/bin/unblock-nm-bridge" w 0755]
     puts ${outfile} "#!/bin/bash"
-    puts ${outfile} {${prefix}/bin/node "${prefix}/libexec/${name}/lib/bridge.js" "$@"}
+    puts ${outfile} "'${prefix}/bin/node' '${prefix}/libexec/${name}/lib/bridge.js' \"$@\""
     close ${outfile}
 
     foreach helper {unblock-nm unblock-nm-bridge} {
