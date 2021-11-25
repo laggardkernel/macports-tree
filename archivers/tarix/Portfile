@@ -6,7 +6,7 @@ PortGroup           github 1.0
 github.setup        fastcat tarix 1.0.9 tarix-
 categories          archivers
 supported_archs     noarch
-license             GPL-2.0
+license             GPL-2.0 Nomirror
 maintainers         {@laggardkernel} openmaintainer
 
 description         Tarix, Tar Indexer

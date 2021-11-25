@@ -8,7 +8,7 @@ conflicts           lunchy-go
 categories          sysutils
 platforms           darwin
 supported_archs     noarch
-license             MIT
+license             MIT Nomirror
 maintainers         {@laggardkernel} openmaintainer
 
 description         Friendly wrapper for launchctl

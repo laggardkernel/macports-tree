@@ -9,7 +9,7 @@ conflicts           trash rmtrash
 categories          sysutils
 platforms           darwin
 supported_archs     noarch
-license             GPL-2
+license             GPL-2 Nomirror
 maintainers         {@laggardkernel} openmaintainer
 description         Command line interface to the freedesktop.org trashcan
 long_description    trash-cli trashes files recording the original path, \

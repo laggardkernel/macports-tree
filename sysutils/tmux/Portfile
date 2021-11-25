@@ -27,7 +27,7 @@ long_description \
     to programs such as GNU screen.
 homepage        https://tmux.github.io
 platforms       darwin
-license         BSD
+license         BSD Nomirror
 
 depends_lib     port:libevent port:ncurses
 

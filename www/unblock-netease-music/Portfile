@@ -6,7 +6,7 @@ PortGroup           github 1.0
 name                unblock-netease-music
 categories          www
 supported_archs     noarch
-license             MIT
+license             MIT Nomirror
 maintainers         {@laggardkernel} openmaintainer
 
 description         Revive unavailable songs for Netease Cloud Music
