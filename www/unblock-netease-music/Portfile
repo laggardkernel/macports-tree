@@ -15,11 +15,11 @@ long_description    反代音源解锁网易云音乐客户端变灰歌曲
 # homepage            https://github.com/1715173329/UnblockNeteaseMusic
 homepage            https://github.com/UnblockNeteaseMusic/server
 
-github.setup        UnblockNeteaseMusic server 0.27.0-beta.9 v
-revision            2
-checksums           rmd160  caeca189ff8067f78603ebcd3e224c94b4ceb23b \
-                    sha256  28ece65282b6aa4dc9137d95e8cb444f3b14f3e8b137ce44345acc7eb9665316 \
-                    size    422764
+github.setup        UnblockNeteaseMusic server 0.27.0-rc.2 v
+revision            0
+checksums           rmd160  281e0a34c7656145b86264d57a409c8812b5183b \
+                    sha256  2d0f7e7a254cbd7270c883ecab016b40ede5838cdabee59aa80bdf0076049a1e \
+                    size    348479
 
 depends_build       path:bin/yarn:yarn
 depends_run         path:bin/node:nodejs16
@@ -40,7 +40,7 @@ patch {
 build {
     if {[variant_isset development]} {
         file mkdir ${workpath}/yarn_cache
-        # NOTE: It cost a lot time during tar bzip2 because the 
+        # NOTE: It cost a lot time during tar bzip2 archive
         system "cd ${worksrcpath} && yarn --cache-folder ${workpath}/yarn_cache install"
     }
 }
