@@ -1,14 +1,15 @@
 # -*- coding: utf-8; mode: tcl; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*- vim:fenc=utf-8:ft=tcl:et:sw=4:ts=4:sts=4
 
 PortSystem          1.0
+PortGroup           github 1.0
 
-name                lunchy
-version             0.10.4
+github.setup        eddiezane lunchy 0.10.4 v
 conflicts           lunchy-go
 categories          sysutils
 platforms           darwin
 supported_archs     noarch
 license             MIT Nomirror
+
 maintainers         {@laggardkernel} openmaintainer
 
 description         Friendly wrapper for launchctl
@@ -19,7 +20,8 @@ homepage            https://github.com/eddiezane/lunchy
 use_configure       no
 
 # WARN: ruby gem needs to be build from git repo, otherwise
-# libexec/gems/pkg-version/ will be empty.
+# libexec/gems/pkg-version/ will be empty. 'PortGroup github' only serves as
+# checklive provider.
 fetch.type          git
 git.url             https://github.com/eddiezane/lunchy.git
 git.branch          v${version}
