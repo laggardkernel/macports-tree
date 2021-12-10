@@ -16,10 +16,11 @@ long_description    反代音源解锁网易云音乐客户端变灰歌曲
 homepage            https://github.com/UnblockNeteaseMusic/server
 
 github.setup        UnblockNeteaseMusic server 0.27.0-rc.2 v
+github.tarball_from archive
 revision            0
-checksums           rmd160  281e0a34c7656145b86264d57a409c8812b5183b \
-                    sha256  2d0f7e7a254cbd7270c883ecab016b40ede5838cdabee59aa80bdf0076049a1e \
-                    size    348479
+checksums           rmd160  a7216ef2f98bf812e8ed47bd91b622b64c4f359f \
+                    sha256  9b082b9157be391e4b643b61079068b5499bdb36e4f72b67ee770508f992163a \
+                    size    348483
 
 depends_build       path:bin/yarn:yarn
 depends_run         path:bin/node:nodejs16
@@ -67,64 +68,34 @@ destroot {
 }
 
 post-destroot {
-    # 'daemondo' is limited, use raw plist to pass env {{{
-    xinstall -d -m 0755 ${prefix}/var/log/unblock-netease-music
-    xinstall -d -o root -g wheel -m 0755 ${destroot}${prefix}/etc/LaunchDaemons/org.macports.${name}
-    set plist [open "${destroot}${prefix}/etc/LaunchDaemons/org.macports.${name}/org.macports.${name}.plist" w 0644]
+    # 'daemondo' is limited, use raw plist to pass env
+    xinstall -d ${destroot}${prefix}/etc/LaunchDaemons/org.macports.${name}/
+    xinstall -m 644 ${filespath}/org.macports.${name}.plist ${destroot}${prefix}/etc/LaunchDaemons/org.macports.${name}/
 
-    puts ${plist} "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
-    puts ${plist} "<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">"
-    puts ${plist} "<plist version=\"1.0\">"
-    puts ${plist} "  <dict>"
-    puts ${plist} "    <key>Label</key>"
-    puts ${plist} "    <string>org.macports.${name}</string>"
-    puts ${plist} "    <key>EnvironmentVariables</key>"
-    puts ${plist} "    <dict>"
+    reinplace s%@@NAME@@%${name}%g ${destroot}${prefix}/etc/LaunchDaemons/org.macports.${name}/org.macports.${name}.plist
+    reinplace s%@@PREFIX@@%${prefix}%g ${destroot}${prefix}/etc/LaunchDaemons/org.macports.${name}/org.macports.${name}.plist
     if {[variant_isset development]} {
-        puts ${plist} "      <key>DEVELOPMENT</key>"
-        puts ${plist} "      <string>true</string>"
+        reinplace "s%@@ENVIRONMENT@@%<key>DEVELOPMENT</key><string>true</string>%g" \
+            ${destroot}${prefix}/etc/LaunchDaemons/org.macports.${name}/org.macports.${name}.plist
+    } else {
+        reinplace -E "s%@@ENVIRONMENT@@%%g" \
+            ${destroot}${prefix}/etc/LaunchDaemons/org.macports.${name}/org.macports.${name}.plist
     }
-    puts ${plist} "      <key>ENABLE_LOCAL_VIP</key>"
-    puts ${plist} "      <string>true</string>"
-    puts ${plist} "      <key>JSON_LOG</key>"
-    puts ${plist} "      <string>true</string>"
-    puts ${plist} "    </dict>"
-    puts ${plist} "    <key>ProgramArguments</key>"
-    puts ${plist} "      <array>"
-    puts ${plist} "        <string>${prefix}/bin/node</string>"
-    puts ${plist} "        <string>${prefix}/libexec/${name}/lib/app.js</string>"
-    puts ${plist} "        <string>-a</string>"
-    puts ${plist} "        <string>127.0.0.1</string>"
-    puts ${plist} "        <string>-p</string>"
-    puts ${plist} "        <string>16300:16301</string>"
-    puts ${plist} "        <string>-e</string>"
-    puts ${plist} "        <string>https://music.163.com</string>"
-    puts ${plist} "        <string>-f</string>"
-    puts ${plist} "        <string>59.111.160.195</string>"
-    puts ${plist} "        <string>-o</string>"
-    puts ${plist} "        <string>pyncmd</string>"
-    puts ${plist} "        <string>kuwo</string>"
-    puts ${plist} "      </array>"
-    puts ${plist} "      <key>Disabled</key>"
-    puts ${plist} "      <true/>"
-    puts ${plist} "      <key>RunAtLoad</key>"
-    puts ${plist} "      <true/>"
-    puts ${plist} "      <key>KeepAlive</key>"
-    puts ${plist} "      <true/>"
-    puts ${plist} "      <key>StandardOutPath</key>"
-    puts ${plist} "      <string>${prefix}/var/log/${name}/access.log</string>"
-    puts ${plist} "      <key>StandardErrorPath</key>"
-    puts ${plist} "      <string>${prefix}/var/log/${name}/access.log</string>"
-    puts ${plist} "    </dict>"
-    puts ${plist} "</plist>"
-    close ${plist}
-    # }}}
+
+    xinstall -d -m 755 ${destroot}/Library/LaunchDaemons
+    ln -sf ${prefix}/etc/LaunchDaemons/org.macports.${name}/org.macports.${name}.plist ${destroot}/Library/LaunchDaemons/
 }
 
-startupitem.name        unblock-netease-music
-startupitem.create      yes
-startupitem.install     yes
-startupitem.location    LaunchDaemons
+# set create no to avoid generating launchd wrapper, but set type to launchd
+# to auto genearate startup note. When create no, set install yes doesn't link
+# plist to /Library/LaunchDaemons.
+startupitem.create      no
+startupitem.type        launchd
+
+# startupitem.name        unblock-netease-music
+# startupitem.create      yes
+# startupitem.install     yes
+# startupitem.location    LaunchDaemons
 # startupitem.logevents   yes
 # startupitem.logfile     ${prefix}/var/log/${name}/access.log
 # startupitem.executable  DEVELOPMENT=true ENABLE_LOCAL_VIP=true JSON_LOG=true \

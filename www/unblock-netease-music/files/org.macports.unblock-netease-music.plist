@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/TDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+    <dict>
+        <key>Disabled</key>
+        <true/>
+        <key>Label</key>
+        <string>org.macports.@@NAME@@</string>
+        <key>EnvironmentVariables</key>
+        <dict>
+            <key>ENABLE_LOCAL_VIP</key>
+            <string>true</string>
+            <key>JSON_LOG</key>
+            <string>true</string>
+            @@ENVIRONMENT@@
+        </dict>
+        <key>ProgramArguments</key>
+        <array>
+            <string>@@PREFIX@@/bin/node</string>
+            <string>@@PREFIX@@/libexec/@@NAME@@/lib/app.js</string>
+            <string>-a</string>
+            <string>127.0.0.1</string>
+            <string>-p</string>
+            <string>16300:16301</string>
+            <string>-e</string>
+            <string>https://music.163.com</string>
+            <string>-f</string>
+            <string>59.111.160.195</string>
+            <string>-o</string>
+            <string>pyncmd</string>
+            <string>kuwo</string>
+        </array>
+        <key>RunAtLoad</key>
+        <true/>
+        <key>KeepAlive</key>
+        <true/>
+        <key>StandardOutPath</key>
+        <string>@@PREFIX@@/var/log/@@NAME@@/access.log</string>
+        <key>StandardErrorPath</key>
+        <string>@@PREFIX@@/var/log/@@NAME@@/access.log</string>
+    </dict>
+</plist>
