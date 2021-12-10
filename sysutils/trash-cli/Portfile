@@ -1,4 +1,4 @@
-# -*- coding: utf-8; mode: tcl; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*- vim:fenc=utf-8::et:sw=4:ts=4:sts=4
+# -*- coding: utf-8; mode: tcl; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*- vim:fenc=utf-8:ft=tcl:et:sw=4:ts=4:sts=4
 
 PortSystem          1.0
 PortGroup           github 1.0
@@ -19,15 +19,14 @@ long_description    trash-cli trashes files recording the original path, \
 homepage            https://github.com/andreafrancia/trash-cli
 
 github.tarball_from archive
+checksums           rmd160  f60a2b4fd26591e8f87ffecc574693840cb072f6 \
+                    sha256  37601b714b9a42b217765c6eb7ae20b36796b92c642feea6bd275e1c702799ed \
+                    size    78085
 
 python.versions     39 310
 
 depends_lib-append  port:py${python.version}-setuptools \
                     port:py${python.version}-psutil
-
-checksums           rmd160  f60a2b4fd26591e8f87ffecc574693840cb072f6 \
-                    sha256  37601b714b9a42b217765c6eb7ae20b36796b92c642feea6bd275e1c702799ed \
-                    size    78085
 
 post-destroot {
     foreach manpage [glob -tails -directory ${destroot}${python.prefix}/share/man/man1 *] {

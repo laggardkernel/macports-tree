@@ -1,0 +1,48 @@
+# -*- coding: utf-8; mode: tcl; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*- vim:fenc=utf-8:ft=tcl:et:sw=4:ts=4:sts=4
+
+PortSystem          1.0
+PortGroup           python 1.0
+PortGroup           github 1.0
+
+github.setup        soimort you-get 0.4.1555 v
+revision            0
+
+categories          net
+platforms           darwin
+supported_archs     noarch
+license             GPL-3 Nomirror
+maintainers         {@laggardkernel} openmaintainer
+description         Dumb downloader that scrapes the web
+long_description    You-Get is a tiny command-line utility to download media \
+                    contents (videos, audios, images) from the Web, in case \
+                    there is no other handy way to do it.
+homepage            https://ranger.github.io
+
+checksums           rmd160  8faf247811b1f746bfe2b152aab7a9a934b4cb8c \
+                    sha256  a80569c2fe4a76877b6f64ecd2bafe0fa858baed14ced00322e0355252038468 \
+                    size    150345
+
+# python_requires='>=3.6'
+# https://github.com/yt-dlp/yt-dlp/blob/master/setup.py
+variant python36 conflicts python37 python38 python39 description "Use Python 3.6" {}
+variant python37 conflicts python36 python38 python39 description "Use Python 3.7" {}
+variant python38 conflicts python36 python37 python39 description "Use Python 3.8" {}
+variant python39 conflicts python36 python37 python38 description "Use Python 3.9" {}
+
+if {[variant_isset python36]} {
+    python.default_version  36
+} elseif {[variant_isset python37]} {
+    python.default_version  37
+} elseif {[variant_isset python38]} {
+    python.default_version  38
+} else {
+    default_variants +python39
+    python.default_version  39
+}
+
+variant socks description {Add socks proxy support} {
+    depends_lib-append      port:py${python.version}-socks
+}
+
+depends_lib-append  port:py${python.version}-setuptools \
+                    port:rtmpdump
