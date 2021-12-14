@@ -4,6 +4,7 @@ PortSystem          1.0
 PortGroup           github 1.0
 
 github.setup        eddiezane lunchy 0.10.4 v
+revision            1
 conflicts           lunchy-go
 categories          sysutils
 platforms           darwin
@@ -49,9 +50,9 @@ destroot {
     ln -s ${prefix}/libexec/${name}/bin/${name} ${destroot}${prefix}/bin/${name}
 
     # completions
-    xinstall -d -m 0755 ${destroot}${prefix}/share/bash-completion
+    xinstall -d -m 0755 ${destroot}${prefix}/share/bash-completion/completions
     xinstall -m 0644 ${worksrcpath}/extras/lunchy-completion.bash \
-        ${destroot}${prefix}/share/bash-completion/lunchy
+        ${destroot}${prefix}/share/bash-completion/completions/lunchy
     xinstall -d -m 0755 ${destroot}${prefix}/share/zsh/site-functions
     xinstall -m 0644 ${worksrcpath}/extras/lunchy-completion.zsh \
         ${destroot}${prefix}/share/zsh/site-functions/_lunchy
