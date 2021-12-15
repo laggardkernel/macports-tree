@@ -24,21 +24,7 @@ checksums           rmd160  8faf247811b1f746bfe2b152aab7a9a934b4cb8c \
 
 # python_requires='>=3.6'
 # https://github.com/yt-dlp/yt-dlp/blob/master/setup.py
-variant python36 conflicts python37 python38 python39 description "Use Python 3.6" {}
-variant python37 conflicts python36 python38 python39 description "Use Python 3.7" {}
-variant python38 conflicts python36 python37 python39 description "Use Python 3.8" {}
-variant python39 conflicts python36 python37 python38 description "Use Python 3.9" {}
-
-if {[variant_isset python36]} {
-    python.default_version  36
-} elseif {[variant_isset python37]} {
-    python.default_version  37
-} elseif {[variant_isset python38]} {
-    python.default_version  38
-} else {
-    default_variants +python39
-    python.default_version  39
-}
+python.version      39
 
 variant socks description {Add socks proxy support} {
     depends_lib-append      port:py${python.version}-socks
