@@ -9,11 +9,11 @@ if {${subport} eq ${name}} {
     conflicts       tmux-devel
 }
 subport tmux-devel {
-    set             git_date   20211211
-    set             git_commit 5c5712be5c2af0867118894ed411c6d7462b5b3b
+    set             git_date   20211213
+    set             git_commit 70d330a353a421bf41b6d2dc9caa011f36c1ecc6
     version         ${git_date}-[string range ${git_commit} 0 6]
     fetch.type      git
-    git.url         --depth 1000 https://github.com/tmux/tmux.git
+    git.url         --depth 100 https://github.com/tmux/tmux.git
     git.branch      ${git_commit}
     conflicts       tmux
 }
