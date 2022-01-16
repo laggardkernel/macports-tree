@@ -4,7 +4,7 @@ PortSystem          1.0
 PortGroup           github 1.0
 
 set vim_version     8.2
-set vim_patchlevel  3800
+set vim_patchlevel  4100
 github.setup        vim vim ${vim_version}.${vim_patchlevel} v
 github.tarball_from archive
 revision            0
@@ -21,9 +21,7 @@ long_description    Vim is an advanced text editor that seeks to provide the\
 
 homepage            https://www.vim.org/
 
-checksums           rmd160  f6f572a2c19bf881f6d1c441b39fecd9b2853cf1 \
-                    sha256  5580c31980558612e7a1f85d0d73402b3feacc8ff174a70554cd2d0a44cd2966 \
-                    size    15824646
+checksum.skip       true
 
 depends_lib         port:ncurses \
                     port:gettext \
