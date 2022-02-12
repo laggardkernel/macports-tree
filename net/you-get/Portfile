@@ -5,7 +5,7 @@ PortGroup           python 1.0
 PortGroup           github 1.0
 
 github.setup        soimort you-get 0.4.1555 v
-revision            0
+revision            2
 
 categories          net
 platforms           darwin
@@ -16,7 +16,7 @@ description         Dumb downloader that scrapes the web
 long_description    You-Get is a tiny command-line utility to download media \
                     contents (videos, audios, images) from the Web, in case \
                     there is no other handy way to do it.
-homepage            https://ranger.github.io
+homepage            https://you-get.org/
 
 checksums           rmd160  8faf247811b1f746bfe2b152aab7a9a934b4cb8c \
                     sha256  a80569c2fe4a76877b6f64ecd2bafe0fa858baed14ced00322e0355252038468 \
@@ -24,7 +24,15 @@ checksums           rmd160  8faf247811b1f746bfe2b152aab7a9a934b4cb8c \
 
 # python_requires='>=3.6'
 # https://github.com/yt-dlp/yt-dlp/blob/master/setup.py
-python.version      39
+variant python39 conflicts python310 description "Use Python 3.9" {}
+variant python310 conflicts python39 description "Use Python 3.10" {}
+
+if {[variant_isset python39]} {
+    python.default_version 39
+} else {
+    default_variants +python310
+    python.default_version 310
+}
 
 variant socks description {Add socks proxy support} {
     depends_lib-append      port:py${python.version}-socks

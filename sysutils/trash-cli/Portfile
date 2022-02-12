@@ -5,6 +5,7 @@ PortGroup           github 1.0
 PortGroup           python 1.0
 
 github.setup        andreafrancia trash-cli 0.21.10.24
+revision            1
 conflicts           trash rmtrash
 categories          sysutils
 platforms           darwin
@@ -23,7 +24,15 @@ checksums           rmd160  f60a2b4fd26591e8f87ffecc574693840cb072f6 \
                     sha256  37601b714b9a42b217765c6eb7ae20b36796b92c642feea6bd275e1c702799ed \
                     size    78085
 
-python.version      39
+variant python39 conflicts python310 description "Use Python 3.9" {}
+variant python310 conflicts python39 description "Use Python 3.10" {}
+
+if {[variant_isset python39]} {
+    python.default_version 39
+} else {
+    default_variants +python310
+    python.default_version 310
+}
 
 depends_lib-append  port:py${python.version}-setuptools \
                     port:py${python.version}-psutil
