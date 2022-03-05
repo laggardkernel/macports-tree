@@ -4,7 +4,7 @@ PortSystem          1.0
 PortGroup           github 1.0
 
 name                markdownlint-cli
-version             0.30.0
+version             0.31.1
 license             MIT Nomirror
 platforms           darwin
 categories          devel
@@ -15,9 +15,7 @@ homepage            https://github.com/igorshubovych/markdownlint-cli
 
 master_sites        https://registry.npmjs.org/${name}/-/
 distfiles           ${name}-${version}.tgz
-checksums           rmd160  6b2f7cf809a78b1f4e8da6fc234b4c5dd00fba94 \
-                    sha256  02455847b862eda5edf7d801f52ef49d98de72248ab3a3bbf8b3f9a09da77caf \
-                    size    7547
+checksum.skip       true
 
 livecheck.type      regex
 livecheck.url       https://www.npmjs.com/package/${name}?activeTab=versions
