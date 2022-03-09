@@ -18,9 +18,7 @@ homepage            https://github.com/UnblockNeteaseMusic/server
 github.setup        UnblockNeteaseMusic server 0.27.0-rc.4 v
 github.tarball_from archive
 revision            0
-checksums           rmd160  1984b9231787ee4ecc179dc0eb6a22b8c86db7c9 \
-                    sha256  6a0d09a227ffd4375e2fb84b0e7be3de42b89869bf23c0e91269708579ef3bc1 \
-                    size    349141
+checksum.skip       true
 
 depends_build       path:bin/yarn:yarn
 depends_run         path:bin/node:nodejs16
@@ -36,6 +34,8 @@ patch {
     reinplace {s|5 \* 1e3|8 \* 1e3|} ${worksrcpath}/precompiled/app.js
     # 0.27.0-b9
     reinplace {s|< 5000|< 8000|} ${worksrcpath}/precompiled/app.js
+    # 0.27.0-rc.6
+    reinplace {s|< 5 \* 1000|< 8 \* 1000|} ${worksrcpath}/precompiled/app.js
 }
 
 build {
@@ -43,6 +43,9 @@ build {
         file mkdir ${workpath}/yarn_cache
         # NOTE: It cost a lot time during tar bzip2 archive
         system "cd ${worksrcpath} && yarn --cache-folder ${workpath}/yarn_cache install"
+
+        # # Switch to yarn 2 since 0.27.0-rc.6. Global cache is disabled by default.
+        # system "cd ${worksrcpath} && yarn set version berry && yarn config set enableGlobalCache false && yarn install"
     }
 }
 
