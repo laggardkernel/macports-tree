@@ -15,7 +15,7 @@ long_description    反代音源解锁网易云音乐客户端变灰歌曲
 # homepage            https://github.com/1715173329/UnblockNeteaseMusic
 homepage            https://github.com/UnblockNeteaseMusic/server
 
-github.setup        UnblockNeteaseMusic server 0.27.0-rc.4 v
+github.setup        UnblockNeteaseMusic server 0.27.0-rc.6 v
 github.tarball_from archive
 revision            0
 checksum.skip       true
@@ -31,9 +31,9 @@ default_variants    +development
 patch {
     reinplace {s|5 \* 1e3|8 \* 1e3|} ${worksrcpath}/src/provider/select.js
     # precompiled entries are included starting from 0.27
-    reinplace {s|5 \* 1e3|8 \* 1e3|} ${worksrcpath}/precompiled/app.js
-    # 0.27.0-b9
-    reinplace {s|< 5000|< 8000|} ${worksrcpath}/precompiled/app.js
+    # reinplace {s|5 \* 1e3|8 \* 1e3|} ${worksrcpath}/precompiled/app.js
+    # # 0.27.0-b9
+    # reinplace {s|< 5000|< 8000|} ${worksrcpath}/precompiled/app.js
     # 0.27.0-rc.6
     reinplace {s|< 5 \* 1000|< 8 \* 1000|} ${worksrcpath}/precompiled/app.js
 }
@@ -42,26 +42,26 @@ build {
     if {[variant_isset development]} {
         file mkdir ${workpath}/yarn_cache
         # NOTE: It cost a lot time during tar bzip2 archive
-        system "cd ${worksrcpath} && yarn --cache-folder ${workpath}/yarn_cache install"
+        # system "cd ${worksrcpath} && yarn --cache-folder ${workpath}/yarn_cache install"
 
-        # # Switch to yarn 2 since 0.27.0-rc.6. Global cache is disabled by default.
-        # system "cd ${worksrcpath} && yarn set version berry && yarn config set enableGlobalCache false && yarn install"
+        # Switch to yarn 2 since 0.27.0-rc.6. Global cache is disabled by default.
+        system "cd ${worksrcpath} && yarn set version berry && yarn config set enableGlobalCache false && yarn install"
     }
 }
 
 destroot {
     # NOTE: ${worksrcpath} is a link to the unpacked dir
     xinstall -d -m 0755 ${destroot}${prefix}/libexec/${name}/lib
-    move {*}[glob ${worksrcpath}/*] ${destroot}${prefix}/libexec/${name}/lib
+    move {*}[lrange [glob ${worksrcpath}/{.*,*}] 2 end] ${destroot}${prefix}/libexec/${name}/lib
 
     xinstall -d -m 0755 ${destroot}${prefix}/libexec/${name}/bin
     set outfile [open "${destroot}${prefix}/libexec/${name}/bin/unblock-nm" w 0755]
     puts ${outfile} "#!/bin/bash"
-    puts ${outfile} "'${prefix}/bin/node' '${prefix}/libexec/${name}/lib/app.js' \"$@\""
+    puts ${outfile} "'${prefix}/bin/node' -r '${prefix}/libexec/${name}/lib/.pnp.cjs' '${prefix}/libexec/${name}/lib/app.js' \"$@\""
     close ${outfile}
     set outfile [open "${destroot}${prefix}/libexec/${name}/bin/unblock-nm-bridge" w 0755]
     puts ${outfile} "#!/bin/bash"
-    puts ${outfile} "'${prefix}/bin/node' '${prefix}/libexec/${name}/lib/bridge.js' \"$@\""
+    puts ${outfile} "'${prefix}/bin/node' -r '${prefix}/libexec/${name}/lib/.pnp.cjs' '${prefix}/libexec/${name}/lib/bridge.js' \"$@\""
     close ${outfile}
 
     foreach helper {unblock-nm unblock-nm-bridge} {

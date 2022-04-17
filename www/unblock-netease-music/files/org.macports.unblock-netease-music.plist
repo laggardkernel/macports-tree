@@ -16,8 +16,7 @@
         </dict>
         <key>ProgramArguments</key>
         <array>
-            <string>@@PREFIX@@/bin/node</string>
-            <string>@@PREFIX@@/libexec/@@NAME@@/lib/app.js</string>
+            <string>@@PREFIX@@/libexec/@@NAME@@/bin/unblock-nm</string>
             <string>-a</string>
             <string>127.0.0.1</string>
             <string>-p</string>
