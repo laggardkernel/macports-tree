@@ -4,8 +4,8 @@ PortSystem          1.0
 PortGroup           python 1.0
 PortGroup           github 1.0
 
-github.setup        soimort you-get 0.4.1555 v
-revision            2
+github.setup        soimort you-get 0.4.1602 v
+revision            0
 
 categories          net
 platforms           darwin
@@ -18,9 +18,9 @@ long_description    You-Get is a tiny command-line utility to download media \
                     there is no other handy way to do it.
 homepage            https://you-get.org/
 
-checksums           rmd160  8faf247811b1f746bfe2b152aab7a9a934b4cb8c \
-                    sha256  a80569c2fe4a76877b6f64ecd2bafe0fa858baed14ced00322e0355252038468 \
-                    size    150345
+checksums           rmd160  36116a02ffa9a052857a18914bac7436910f66e5 \
+                    sha256  1bd182ad1e7f8a29dcdae4fb93b9ac5ce6eb7bc806b78edaf813efd6b05b1141 \
+                    size    151224
 
 # python_requires='>=3.6'
 # https://github.com/yt-dlp/yt-dlp/blob/master/setup.py
