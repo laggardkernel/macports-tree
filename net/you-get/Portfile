@@ -4,7 +4,7 @@ PortSystem          1.0
 PortGroup           python 1.0
 PortGroup           github 1.0
 
-github.setup        soimort you-get 0.4.1612 v
+github.setup        soimort you-get 0.4.1620 v
 revision            0
 
 categories          net
