@@ -4,8 +4,8 @@ PortSystem          1.0
 PortGroup           github 1.0
 PortGroup           python 1.0
 
-github.setup        andreafrancia trash-cli 0.22.4.16
-revision            1
+github.setup        andreafrancia trash-cli 0.22.8.27
+revision            0
 conflicts           trash rmtrash
 categories          sysutils
 platforms           darwin
