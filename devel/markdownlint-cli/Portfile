@@ -4,7 +4,7 @@ PortSystem          1.0
 PortGroup           github 1.0
 
 name                markdownlint-cli
-version             0.32.2
+version             0.33.0
 license             MIT Nomirror
 platforms           darwin
 categories          devel

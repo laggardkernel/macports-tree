@@ -4,7 +4,7 @@ PortSystem          1.0
 PortGroup           github 1.0
 PortGroup           python 1.0
 
-github.setup        andreafrancia trash-cli 0.22.8.27
+github.setup        andreafrancia trash-cli 0.22.10.20
 revision            0
 conflicts           trash rmtrash
 categories          sysutils
@@ -22,14 +22,20 @@ homepage            https://github.com/andreafrancia/trash-cli
 github.tarball_from archive
 checksum.skip       true
 
-variant python39 conflicts python310 description "Use Python 3.9" {}
-variant python310 conflicts python39 description "Use Python 3.10" {}
+variant python38 conflicts python39 python310 python311 description "Use Python 3.8" {}
+variant python39 conflicts python38 python310 python311 description "Use Python 3.9" {}
+variant python310 conflicts python38 python39 python311 description "Use Python 3.10" {}
+variant python311 conflicts python38 python39 python310 description "Use Python 3.11" {}
 
-if {[variant_isset python39]} {
-    python.default_version 39
-} else {
-    default_variants +python310
+if {[variant_isset python310]} {
     python.default_version 310
+} elseif {[variant_isset python39]} {
+    python.default_version 39
+} elseif {[variant_isset python38]} {
+    python.default_version 38
+} else {
+    default_variants +python311
+    python.default_version 311
 }
 
 depends_lib-append  port:py${python.version}-setuptools \
