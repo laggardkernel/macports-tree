@@ -39,6 +39,7 @@ if {[variant_isset python310]} {
 }
 
 depends_lib-append  port:py${python.version}-setuptools \
+                    port:py${python.version}-six \
                     port:py${python.version}-psutil
 
 post-destroot {
