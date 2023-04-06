@@ -5,6 +5,7 @@ PortGroup           github 1.0
 
 name                markdownlint-cli
 version             0.33.0
+revision            1
 license             MIT Nomirror
 platforms           darwin
 categories          devel
@@ -21,8 +22,8 @@ livecheck.type      regex
 livecheck.url       https://www.npmjs.com/package/${name}?activeTab=versions
 livecheck.regex     {href=.*?/package/markdownlint-cli/v/(\d+(?:\.\d+)+)"}
 
-depends_build-append    port:nodejs16 port:npm8
-depends_run-append      port:nodejs16
+depends_build-append    port:nodejs18 port:npm9
+depends_run-append      port:nodejs18
 
 extract             {}
 configure           {}

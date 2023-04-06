@@ -12,6 +12,10 @@
             <string>true</string>
             <key>JSON_LOG</key>
             <string>true</string>
+            <key>BLOCK_ADS</key>
+            <string>true</string>
+            <key>DISABLE_UPGRADE_CHECK</key>
+            <string>true</string>
             @@ENVIRONMENT@@
         </dict>
         <key>ProgramArguments</key>
