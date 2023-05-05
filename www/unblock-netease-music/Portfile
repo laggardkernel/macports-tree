@@ -17,16 +17,17 @@ homepage            https://github.com/UnblockNeteaseMusic/server
 
 github.setup        UnblockNeteaseMusic server 0.27.1 v
 github.tarball_from archive
-revision            0
+revision            1
 checksum.skip       true
 
-depends_build       path:bin/yarn:yarn
 depends_run         path:bin/node:nodejs18
 
 use_configure       no
 
-variant development description {Install node_modules} {}
-default_variants    +development
+variant development description {Install node_modules} {
+    depends_build-append    path:bin/yarn:yarn
+}
+# default_variants    +development
 
 patch {
     reinplace {s|5 \* 1e3|8 \* 1e3|} ${worksrcpath}/src/provider/select.js
