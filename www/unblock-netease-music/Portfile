@@ -17,7 +17,7 @@ homepage            https://github.com/UnblockNeteaseMusic/server
 
 github.setup        UnblockNeteaseMusic server 0.27.1 v
 github.tarball_from archive
-revision            1
+revision            2
 checksum.skip       true
 
 depends_run         path:bin/node:nodejs18
@@ -62,11 +62,11 @@ destroot {
     xinstall -d -m 0755 ${destroot}${prefix}/libexec/${name}/bin
     set outfile [open "${destroot}${prefix}/libexec/${name}/bin/unblock-nm" w 0755]
     puts ${outfile} "#!/bin/bash"
-    puts ${outfile} "'${prefix}/bin/node' -r '${prefix}/libexec/${name}/lib/.pnp.cjs' '${prefix}/libexec/${name}/lib/app.js' \"$@\""
+    puts ${outfile} "'${prefix}/bin/node' '${prefix}/libexec/${name}/lib/app.js' \"$@\""
     close ${outfile}
     set outfile [open "${destroot}${prefix}/libexec/${name}/bin/unblock-nm-bridge" w 0755]
     puts ${outfile} "#!/bin/bash"
-    puts ${outfile} "'${prefix}/bin/node' -r '${prefix}/libexec/${name}/lib/.pnp.cjs' '${prefix}/libexec/${name}/lib/bridge.js' \"$@\""
+    puts ${outfile} "'${prefix}/bin/node' '${prefix}/libexec/${name}/lib/bridge.js' \"$@\""
     close ${outfile}
 
     foreach helper {unblock-nm unblock-nm-bridge} {
