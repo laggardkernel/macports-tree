@@ -1,0 +1,7 @@
+#!/bin/bash
+CMD=("@@PREFIX@@/bin/node")
+if [[ -n "$DEVELOPMENT" ]]; then
+  CMD+=("-r" "@@PREFIX@@/libexec/@@NAME@@/lib/.pnp.cjs")
+fi
+CMD+=("@@PREFIX@@/libexec/@@NAME@@/lib/app.js")
+"${CMD[@]}" "$@"

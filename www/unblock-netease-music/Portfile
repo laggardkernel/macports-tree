@@ -17,7 +17,7 @@ homepage            https://github.com/UnblockNeteaseMusic/server
 
 github.setup        UnblockNeteaseMusic server 0.27.3 v
 github.tarball_from archive
-revision            0
+revision            1
 checksum.skip       true
 
 depends_run         path:bin/node:nodejs18
@@ -50,7 +50,7 @@ build {
         # system "cd ${worksrcpath} && yarn --cache-folder ${workpath}/yarn_cache install"
 
         # Switch to yarn 2 since 0.27.0-rc.6. Global cache is disabled by default.
-        system "cd ${worksrcpath} && yarn set version berry && yarn config set enableGlobalCache false && yarn install"
+        system "cd ${worksrcpath} && yarn set version berry && yarn config set enableGlobalCache false && yarn install && yarn build"
     }
 }
 
@@ -60,18 +60,11 @@ destroot {
     move {*}[lrange [glob ${worksrcpath}/{.*,*}] 2 end] ${destroot}${prefix}/libexec/${name}/lib
 
     xinstall -d -m 0755 ${destroot}${prefix}/libexec/${name}/bin
-    set outfile [open "${destroot}${prefix}/libexec/${name}/bin/unblock-nm" w 0755]
-    puts ${outfile} "#!/bin/bash"
-    puts ${outfile} "'${prefix}/bin/node' '${prefix}/libexec/${name}/lib/app.js' \"$@\""
-    close ${outfile}
-    set outfile [open "${destroot}${prefix}/libexec/${name}/bin/unblock-nm-bridge" w 0755]
-    puts ${outfile} "#!/bin/bash"
-    puts ${outfile} "'${prefix}/bin/node' '${prefix}/libexec/${name}/lib/bridge.js' \"$@\""
-    close ${outfile}
-
     foreach helper {unblock-nm unblock-nm-bridge} {
-        ln -s ${prefix}/libexec/${name}/bin/${helper} \
-            ${destroot}${prefix}/bin/${helper}
+        xinstall -m 0755 "${filespath}/${helper}" "${destroot}${prefix}/libexec/${name}/bin/"
+        reinplace s%@@NAME@@%${name}%g     "${destroot}${prefix}/libexec/${name}/bin/${helper}"
+        reinplace s%@@PREFIX@@%${prefix}%g "${destroot}${prefix}/libexec/${name}/bin/${helper}"
+        ln -s "${prefix}/libexec/${name}/bin/${helper}" "${destroot}${prefix}/bin/${helper}"
     }
 }
 
