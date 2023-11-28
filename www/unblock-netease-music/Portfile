@@ -15,7 +15,7 @@ long_description    反代音源解锁网易云音乐客户端变灰歌曲
 # homepage            https://github.com/1715173329/UnblockNeteaseMusic
 homepage            https://github.com/UnblockNeteaseMusic/server
 
-github.setup        UnblockNeteaseMusic server 0.27.4 v
+github.setup        UnblockNeteaseMusic server 0.27.4-patch.1 v
 github.tarball_from archive
 revision            0
 checksum.skip       true
