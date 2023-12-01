@@ -2,22 +2,20 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/TDs/PropertyList-1.0.dtd">
 <plist version="1.0">
     <dict>
-        <key>Disabled</key>
-        <true/>
         <key>Label</key>
         <string>org.macports.@@NAME@@</string>
         <key>EnvironmentVariables</key>
         <dict>
             <key>ENABLE_LOCAL_VIP</key>
-            <string>true</string>
-            <key>JSON_LOG</key>
-            <string>true</string>
+            <string>svip</string>
             <key>BLOCK_ADS</key>
             <string>true</string>
             <key>DISABLE_UPGRADE_CHECK</key>
             <string>true</string>
-            <key>KUWO_COOKIE</key>
-            <string>Hm_Iuvt_cdb524f42f0ce19b169b8072123a4727=CQXkhzXjGD6MFQrPTBxEpSmZXF78wP8e; Secret=1d0d220792feb563f97fdb0de2b7ebad69f781cdcdbe51d1203a3be9d3e92f5e04b00a24</string>
+            <key>JSON_LOG</key>
+            <string>true</string>
+            <!-- <key>LOG_LEVEL</key> -->
+            <!-- <string>debug</string> -->
             @@ENVIRONMENT@@
         </dict>
         <key>ProgramArguments</key>
@@ -39,6 +37,8 @@
         <true/>
         <key>KeepAlive</key>
         <true/>
+        <key>WorkingDirectory</key>
+        <string>@@PREFIX@@/var/log/@@NAME@@/</string>
         <key>StandardOutPath</key>
         <string>@@PREFIX@@/var/log/@@NAME@@/access.log</string>
         <key>StandardErrorPath</key>
