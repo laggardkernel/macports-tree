@@ -8,12 +8,15 @@
         <array>
             <string>@@PREFIX@@/sbin/@@ORIG_NAME@@</string>
             <string>--config</string>
-            <string>@@PREFIX@@/etc/@@ORIG_NAME@@/server.conf</string>
+            <string>/usr/local/etc/@@ORIG_NAME@@/openvpn.conf</string>
+            <!-- <string>@@PREFIX@@/etc/@@ORIG_NAME@@/server.conf</string> -->
         </array>
         <key>RunAtLoad</key>
         <true/>
         <key>KeepAlive</key>
         <true/>
+        <key>WorkingDirectory</key>
+        <string>@@PREFIX@@/var/log/@@ORIG_NAME@@/</string>
         <key>StandardOutPath</key>
         <string>@@PREFIX@@/var/log/@@ORIG_NAME@@/openvpn.log</string>
         <key>StandardErrorPath</key>
