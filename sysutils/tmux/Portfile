@@ -7,26 +7,21 @@ PortGroup       legacysupport 1.1
 # Availability.h
 legacysupport.newest_darwin_requires_legacy 8
 
-github.setup    tmux tmux 3.3a
+github.setup    tmux tmux 3.4
 if {${subport} eq ${name}} {
-    revision        2
+    revision        0
     conflicts       tmux-devel
     github.tarball_from     releases
     checksum.skip           true
-    # TODO(lk): Patch for CVE-2022-47016. Remove in next release.
-    # Upstream commit does not apply to 3.3a, so we use Nix's patch.
-    # https://github.com/NixOS/nixpkgs/pull/213041
-    patchfiles-append       CVE-2022-47016.patch
 }
 subport tmux-devel {
-    set             git_date   20220303
-    set             git_commit f84f1c0cfe5dcad99105e94955bdf1f104c0f14c
-    version         ${git_date}-[string range ${git_commit} 0 6]
-    revision        2
+    github.setup    tmux tmux 608d113486835515e7a89b1511704440c68ae817
+    version         20240213-[string range ${github.version} 0 6]
+    revision        0
+    conflicts       tmux
     fetch.type      git
     git.url         --depth 10 https://github.com/tmux/tmux.git
     git.branch      ${git_commit}
-    conflicts       tmux
 }
 categories      sysutils
 maintainers     {evermeet.cx:tessarek @tessus} openmaintainer
@@ -40,8 +35,9 @@ homepage        https://tmux.github.io
 platforms       darwin
 license         BSD Nomirror
 
-depends_lib     port:libevent port:ncurses
-
+depends_build   port:pkgconfig
+depends_lib     port:libevent \
+                port:ncurses
 configure.args  --disable-dependency-tracking \
                 --prefix=${prefix} \
                 --sysconfdir=${prefix}/etc
@@ -52,8 +48,7 @@ subport tmux-devel {
     autoreconf.args
     depends_build           port:autoconf \
                             port:automake \
-                            port:libtool \
-                            port:pkgconfig
+                            port:libtool
     post-extract {
         set reinplace_cmd [subst -nobackslashes -nocommands {s/AC_INIT\(\[tmux\], (next-[0-9]+\.[0-9]+)\)/AC_INIT([tmux], \1 (${version}))/g}]
         reinplace -E $reinplace_cmd ${worksrcpath}/configure.ac
