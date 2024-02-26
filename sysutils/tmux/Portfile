@@ -21,7 +21,6 @@ subport tmux-devel {
     conflicts       tmux
     fetch.type      git
     git.url         --depth 10 https://github.com/tmux/tmux.git
-    git.branch      ${git_commit}
 }
 categories      sysutils
 maintainers     {evermeet.cx:tessarek @tessus} openmaintainer
