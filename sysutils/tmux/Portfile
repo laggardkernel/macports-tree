@@ -9,14 +9,14 @@ legacysupport.newest_darwin_requires_legacy 8
 
 github.setup    tmux tmux 3.4
 if {${subport} eq ${name}} {
-    revision        0
+    revision        1
     conflicts       tmux-devel
     github.tarball_from     releases
     checksum.skip           true
 }
 subport tmux-devel {
-    github.setup    tmux tmux 608d113486835515e7a89b1511704440c68ae817
-    version         20240213-[string range ${github.version} 0 6]
+    github.setup    tmux tmux 5039be657c4263f2539a149199cbc8d6780df1c3
+    version         20240712-[string range ${github.version} 0 6]
     revision        0
     conflicts       tmux
     fetch.type      git
@@ -37,15 +37,15 @@ license         BSD Nomirror
 depends_build   port:pkgconfig
 depends_lib     port:libevent \
                 port:ncurses
-configure.args  --disable-dependency-tracking \
-                --prefix=${prefix} \
-                --sysconfdir=${prefix}/etc
+configure.args  --prefix=${prefix} \
+                --sysconfdir=${prefix}/etc \
+                --enable-sixel
 
 subport tmux-devel {
     use_autoreconf          yes
     autoreconf.cmd          ./autogen.sh
     autoreconf.args
-    depends_build           port:autoconf \
+    depends_build-append    port:autoconf \
                             port:automake \
                             port:libtool
     post-extract {
@@ -81,7 +81,7 @@ platform darwin 8 {
     configure.env-append    LIBNCURSES_CFLAGS=-D_APPLE_C_SOURCE
 
     # "No rule to make target `compat/forkpty-darwin.c'"
-    depends_build           port:gmake
+    depends_build-append    port:gmake
     build.cmd               gmake
 }
 
@@ -103,8 +103,8 @@ variant fps_60 description {Always force 60 fps} {
 }
 
 notes {
-    On legacy systems, consider installing port tmux-pasteboard to \
-    intergrate the system pasteboard with tmux.
+    On legacy systems, consider installing port tmux-pasteboard to\
+    integrate the system pasteboard with tmux.
 }
 
 github.livecheck.regex {([0-9.]+[a-z]?)}
