@@ -15,9 +15,9 @@ long_description    反代音源解锁网易云音乐客户端变灰歌曲
 # homepage            https://github.com/1715173329/UnblockNeteaseMusic
 homepage            https://github.com/UnblockNeteaseMusic/server
 
-github.setup        UnblockNeteaseMusic server 0.27.7 v
+github.setup        UnblockNeteaseMusic server 0.27.8-patch.1 v
 github.tarball_from archive
-revision            1
+revision            0
 checksum.skip       true
 
 depends_run         path:bin/node:nodejs18
@@ -43,8 +43,6 @@ patch {
     # 0.27.1
     reinplace {s|5e3>|8e3>|} ${worksrcpath}/precompiled/app.js
     # 0.27.7 https://github.com/UnblockNeteaseMusic/server/issues/1415
-    reinplace {s|kwplayer_ar_1.1.9_oppo_118980_320.apk|kwplayer_ar_5.1.0.0_B_jiakong_vh.apk|} ${worksrcpath}/src/provider/kuwo.js
-    reinplace {s|kwplayer_ar_1.1.9_oppo_118980_320.apk|kwplayer_ar_5.1.0.0_B_jiakong_vh.apk|} ${worksrcpath}/precompiled/app.js
 }
 
 build {
@@ -88,6 +86,8 @@ post-destroot {
 
     xinstall -d -m 755 ${destroot}/Library/LaunchDaemons
     ln -sf ${prefix}/etc/LaunchDaemons/org.macports.${name}/org.macports.${name}.plist ${destroot}/Library/LaunchDaemons/
+
+    xinstall -d ${prefix}/var/log/${name}
 }
 
 # set create no to avoid generating launchd wrapper, but set type to launchd
