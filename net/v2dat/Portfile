@@ -14,6 +14,10 @@ long_description    ${description}
 homepage            https://github.com/urlesistiana/v2dat/
 
 checksum.skip       true
+livecheck.type      regex
+livecheck.url       https://github.com/urlesistiana/v2dat/commits
+livecheck.regex     {/commit/([a-z0-9]+)"}
+
 build.env           GO111MODULE=on GOCACHE=${workpath}/go-cache
 build.args          -ldflags="-s -w" "-trimpath"
 
