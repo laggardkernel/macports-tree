@@ -1,0 +1,124 @@
+# -*- coding: utf-8; mode: tcl; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*- vim:fenc=utf-8:ft=tcl:et:sw=4:ts=4:sts=4
+
+PortSystem          1.0
+
+name                ca-certificates
+version             2024-07-02
+revision            0
+
+categories          net
+platforms           any
+supported_archs     noarch
+maintainers         {@laggardkernel} openmaintainer
+license             MPL-2.0 Nomirror
+
+description         Export x509 CAs from Keychain and Mozilla
+long_description    ${description}
+homepage            https://curl.se/docs/caextract.html
+master_sites        https://curl.se/ca/
+distfiles           cacert-${version}.pem
+checksum.skip       true
+
+livecheck.type      regex
+livecheck.url       https://curl.se/docs/caextract.html
+livecheck.regex     {href=.*?cacert[._-](\d{4}-\d{2}-\d{2})\.pem}
+
+extract             {
+    file copy ${distpath}/${distfiles} ${workpath}/${distfiles}
+}
+use_configure       no
+build               {}
+
+destroot            {
+    xinstall -d ${destroot}${prefix}/share/${name}
+    xinstall -m 0644 ${workpath}/${distfiles} ${destroot}${prefix}/share/${name}/cacert.pem
+}
+
+# adapted from https://github.com/Homebrew/homebrew-core/blob/master/Formula/c/ca-certificates.rb
+post-activate       {
+    ui_msg "Regenerating CA certificate bundle from keychain, this may take a while..."
+
+    set keychains {
+        /Library/Keychains/System.keychain
+        /System/Library/Keychains/SystemRootCertificates.keychain
+    }
+
+    puts "Fetch certificates from keychains"
+    set certs_list [exec /usr/bin/security find-certificate -a -p {*}$keychains]
+    set certs [regexp -inline -all -- {-----BEGIN CERTIFICATE-----.*?-----END CERTIFICATE-----} $certs_list]
+
+    puts "Filter valid certificates: not expired, SSL root"
+    set checkend_cmd "/usr/bin/openssl x509 -inform pem -checkend 0 -noout"
+    set purpose_cmd "/usr/bin/openssl x509 -inform pem -purpose -noout"
+    set valid_certs {}
+    foreach cert $certs {
+        set status [catch {exec {*}$checkend_cmd << $cert} result]
+        if {$status != 0} {continue}
+        set status [catch {exec {*}$purpose_cmd << $cert} result]
+        if {$status != 0} {continue}
+        if {![string match "*SSL server CA : Yes*" $result]} {continue}
+        lappend valid_certs $cert
+    }
+
+    puts "Filter certificates trusted in keychain"
+    file tempfile tmpfile_path /tmp/macports-${name}.txt
+    set verify_cmd "/usr/bin/security verify-cert -l -L -c $tmpfile_path -p ssl"
+    if {${os.major} >= 17} {append verify_cmd " -R offline"}  ;# high sierra
+    set trusted_certs {}
+    foreach cert $valid_certs {
+        set fobj [open $tmpfile_path w]
+        puts $fobj $cert
+        close $fobj
+        set status [catch {exec {*}$verify_cmd} result]
+        if {$status != 0} {continue}
+        lappend trusted_certs $cert
+    }
+    file delete $tmpfile_path
+
+    puts "Get SHA256 fingerprints for all trusted certs"
+    set fingerprint_cmd "/usr/bin/openssl x509 -inform pem -fingerprint -sha256 -noout"
+    set fingerprints {}
+    foreach cert $trusted_certs {
+        set fingerprint [exec {*}$fingerprint_cmd << $cert]
+        lappend fingerprints $fingerprint
+    }
+    puts "Keychain CA cert count: [llength $trusted_certs]"
+
+    puts "Process Mozilla certs downloaded from the package"
+    set pem_file [open "${prefix}/share/${name}/cacert.pem" r]
+    set pem_certs_list [read $pem_file]
+    close $pem_file
+    set pem_certs [regexp -inline -all -- {-----BEGIN CERTIFICATE-----.*?-----END CERTIFICATE-----} $pem_certs_list]
+    puts "Mozilla CA cert count: [llength $pem_certs]"
+
+    puts "Append new certificates from downloaded"
+    set fingerprint_cmd "/usr/bin/openssl x509 -inform pem -fingerprint -sha256 -noout"
+    foreach cert $pem_certs {
+        set fingerprint [exec {*}$fingerprint_cmd << $cert]
+        if {[lsearch -exact $fingerprints $fingerprint] != -1} {
+            continue
+        }
+        lappend fingerprints $fingerprint
+        lappend trusted_certs $cert
+    }
+    puts "Merged CA cert count: [llength $trusted_certs]"
+
+    set cert_file ${prefix}/share/curl/curl-ca-bundle.crt
+    puts "Write the final trusted certificates into $cert_file"
+    file mkdir [file dirname $cert_file]
+    set cert_fobj [open $cert_file w]
+    puts $cert_fobj [join $trusted_certs "\n"]
+    close $cert_fobj
+}
+
+notes "
+Both '${name}' (current pkg) and 'curl-ca-bundle' create
+  ${prefix}/share/curl/curl-ca-bundle.crt
+using Mozilla CAs. Additionally, '${name}' dumps CAs from Keychain.
+After this file overridden by 'curl-ca-bundle', regenerate it with
+  sudo port -v deactivate ${name}; sudo port -v activate ${name}
+
+Make sure your self-signed CA is installed into 'System Keychains -> System'
+thru dragging it into there, but not installed into the default 'login' thru
+double-click the cert.
+"
