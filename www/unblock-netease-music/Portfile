@@ -86,8 +86,12 @@ post-destroot {
 
     xinstall -d -m 755 ${destroot}/Library/LaunchDaemons
     ln -sf ${prefix}/etc/LaunchDaemons/org.macports.${name}/org.macports.${name}.plist ${destroot}/Library/LaunchDaemons/
+}
 
-    xinstall -d ${prefix}/var/log/${name}
+post-activate {
+    if {![file exists ${prefix}/var/log/${name}]} {
+        xinstall -d ${prefix}/var/log/${name}
+    }
 }
 
 # set create no to avoid generating launchd wrapper, but set type to launchd
