@@ -82,7 +82,15 @@ post-activate       {
         set fingerprint [exec {*}$fingerprint_cmd << $cert]
         lappend fingerprints $fingerprint
     }
+
     puts "Keychain CA cert count: [llength $trusted_certs]"
+    set print_cmd "/usr/bin/openssl x509 -inform pem -serial -subject -noout"
+    set i 0
+    foreach cert $trusted_certs {
+        incr i
+        set result [exec {*}$print_cmd << $cert]
+        puts "No.${i}:\n${result}\n"
+    }
 
     puts "Process Mozilla certs downloaded from the package"
     set pem_file [open "${prefix}/share/${name}/cacert.pem" r]
@@ -116,7 +124,7 @@ Both '${name}' (current pkg) and 'curl-ca-bundle' create
   ${prefix}/share/curl/curl-ca-bundle.crt
 using Mozilla CAs. Additionally, '${name}' dumps CAs from Keychain.
 After this file overridden by 'curl-ca-bundle', regenerate it with
-  sudo port -v deactivate ${name}; sudo port -v activate ${name}
+  sudo port deactivate ${name}; sudo port activate ${name}
 
 Make sure your self-signed CA is installed into 'System Keychains -> System'
 thru dragging it into there, but not installed into the default 'login' thru
