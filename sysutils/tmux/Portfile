@@ -7,20 +7,16 @@ PortGroup       legacysupport 1.1
 # Availability.h
 legacysupport.newest_darwin_requires_legacy 8
 
-github.setup    tmux tmux 3.4
+github.setup    tmux tmux 3.5
 if {${subport} eq ${name}} {
-    revision        1
+    revision        0
     conflicts       tmux-devel
-    github.tarball_from     releases
-    checksum.skip           true
 }
 subport tmux-devel {
-    github.setup    tmux tmux 5039be657c4263f2539a149199cbc8d6780df1c3
-    version         20240712-[string range ${github.version} 0 6]
+    github.setup    tmux tmux 7c30056d96689cc8a66c748e7a18e180665b7d14
+    version         20240927-[string range ${github.version} 0 6]
     revision        0
     conflicts       tmux
-    fetch.type      git
-    git.url         --depth 10 https://github.com/tmux/tmux.git
 }
 categories      sysutils
 maintainers     {evermeet.cx:tessarek @tessus} openmaintainer
@@ -31,15 +27,19 @@ long_description \
     tmux is intended to be a simple, modern, BSD-licensed alternative \
     to programs such as GNU screen.
 homepage        https://tmux.github.io
-platforms       darwin
 license         BSD Nomirror
 
-depends_build   port:pkgconfig
+github.tarball_from     releases
+checksum.skip           true
+
+depends_build   path:bin/pkg-config:pkgconfig
 depends_lib     port:libevent \
+                port:libutf8proc \
                 port:ncurses
-configure.args  --prefix=${prefix} \
-                --sysconfdir=${prefix}/etc \
-                --enable-sixel
+configure.args-append \
+                --enable-sixel \
+                --enable-utf8proc \
+                --sysconfdir=${prefix}/etc
 
 subport tmux-devel {
     use_autoreconf          yes
@@ -52,6 +52,9 @@ subport tmux-devel {
         set reinplace_cmd [subst -nobackslashes -nocommands {s/AC_INIT\(\[tmux\], (next-[0-9]+\.[0-9]+)\)/AC_INIT([tmux], \1 (${version}))/g}]
         reinplace -E $reinplace_cmd ${worksrcpath}/configure.ac
     }
+
+    # https://github.com/tmux/tmux/issues/4119
+    patchfiles-append       patch-devel-gcc4.diff
 }
 
 platform darwin {
@@ -60,13 +63,6 @@ platform darwin {
         # tmux-256color. Fallback on a terminal definition that is available on
         # these older versions
         configure.args-append   --with-TERM=screen-256color
-    }
-    if {${os.major} >= 16} {
-        # Old versions of macOS libc disagree with utf8proc character widths.
-        # https://github.com/tmux/tmux/issues/2223
-        # utf8proc when macOS >= sierra 10.12
-        depends_lib-append      port:libutf8proc
-        configure.args-append   --enable-utf8proc
     }
 }
 
@@ -88,8 +84,6 @@ platform darwin 8 {
 post-destroot {
     xinstall -m 0755 -d ${destroot}${prefix}/share/doc/tmux
     xinstall -m 0644 ${worksrcpath}/example_tmux.conf ${destroot}${prefix}/share/doc/tmux
-    xinstall -m 0755 -d ${destroot}${prefix}/share/vim/vimfiles/syntax
-    xinstall -m 0644 ${filespath}/tmux.vim ${destroot}${prefix}/share/vim/vimfiles/syntax
     xinstall -m 0755 -d ${destroot}${prefix}/share/vim/vimfiles/ftdetect
     xinstall -m 0644 ${filespath}/ftdetect-tmux.vim ${destroot}${prefix}/share/vim/vimfiles/ftdetect/tmux.vim
 }
