@@ -78,7 +78,9 @@ if {![variant_isset gnutls]} {
     compiler.cxx_standard  2014
 } else {
     compiler.cxx_standard  2011
-    # NOTE: patch SimpleRandomizer when built with gnutls
+}
+
+if {[variant_isset gnutls] || [variant_isset openssl]} {
     patchfiles-append   patch-src-SimpleRandomizer.cc.diff
 }
 
@@ -103,8 +105,8 @@ variant openssl conflicts gnutls description {Use OpenSSL instead of Apple built
     configure.args-append   --without-appletls \
                             --without-gnutls \
                             --with-openssl \
-                            --with-openssl-prefix=${prefix}
-    depends_lib-append      path:lib/libssl.dylib:openssl
+                            --with-openssl-prefix=${prefix}/libexec/openssl3
+    depends_lib-append      path:lib/libssl.dylib:openssl3
 }
 
 variant sqlite3 description {Add sqlite3 support} {
