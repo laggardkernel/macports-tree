@@ -1,0 +1,16 @@
+https://github.com/FiloSottile/mkcert/pull/505
+
+diff --git a/cert.go b/cert.go
+index 4ce36ccf..e46e1df6 100644
+--- cert.go
++++ cert.go
+@@ -340,7 +340,8 @@ func (m *mkcert) newCA() {
+ 		NotAfter:  time.Now().AddDate(10, 0, 0),
+ 		NotBefore: time.Now(),
+
+-		KeyUsage: x509.KeyUsageCertSign,
++		KeyUsage:    x509.KeyUsageCertSign,
++		ExtKeyUsage: []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth, x509.ExtKeyUsageClientAuth},
+
+ 		BasicConstraintsValid: true,
+ 		IsCA:                  true,

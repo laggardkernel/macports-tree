@@ -19,18 +19,14 @@ livecheck.type      regex
 livecheck.url       https://github.com/urlesistiana/v2dat/commits
 livecheck.regex     {/commit/([a-z0-9]+)"}
 
-build.env           GO111MODULE=on GOCACHE=${workpath}/go-cache
+build.env           GO111MODULE=on
 build.args          -ldflags="-s -w" "-trimpath"
-
-pre-build {
-    file mkdir ${workpath}/go-cache
-}
 
 destroot {
     xinstall -m 0755 ${worksrcpath}/${name} ${destroot}${prefix}/bin/
     xinstall -d -m 0755 ${destroot}${prefix}/share/doc/${name}
-    foreach doc_file [list README.md] {
-        xinstall -m 0644 ${worksrcpath}/${doc_file} ${destroot}${prefix}/share/doc/${name}
+    foreach f [list README.md] {
+        xinstall -m 0644 ${worksrcpath}/${f} ${destroot}${prefix}/share/doc/${name}
     }
 }
 
