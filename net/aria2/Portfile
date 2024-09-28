@@ -5,8 +5,7 @@ PortGroup           compiler_blacklist_versions 1.0
 PortGroup           github 1.0
 
 github.setup        aria2 aria2 1.37.0 release-
-revision            0
-github.tarball_from releases
+revision            5
 categories          net
 platforms           darwin
 maintainers         {mps @Schamschula}
@@ -47,14 +46,23 @@ post-patch {
 # Alternatively, depends_*-append could be used.
 use_autoreconf      yes
 
-configure.cxxflags-append -I${prefix}/include/libxml2
-configure.ldflags-append  -lintl
+configure.cxxflags-append \
+                    -I${prefix}/include/libxml2
+configure.ldflags-append \
+                    -lintl
 configure.args      --with-libiconv-prefix=${prefix} \
                     --with-libintl-prefix=${prefix} \
                     --with-libuv \
                     --with-xml-prefix=${prefix} \
                     --without-libcares \
-                    --without-sqlite3
+                    --without-sqlite3 \
+                    --disable-silent-rules
+
+# See https://trac.macports.org/ticket/68951
+# and https://github.com/aria2/aria2/issues/2083
+if {${os.platform} eq "darwin" && ${os.major} == 23} {
+    configure.ldflags-append  -framework CoreServices
+}
 
 post-destroot {
     xinstall -d -m 0755 "${destroot}${prefix}/share/bash-completion/completions"
@@ -65,12 +73,18 @@ post-destroot {
 
 if {![variant_isset gnutls]} {
     # C++14
-    configure.cxxflags-append   -std=c++14
-    compiler.blacklist-append   {clang < 800.0.38}
-    compiler.cxx_standard   2014
+    configure.cxxflags-append -std=c++14
+    compiler.blacklist-append {clang < 800.0.38}
+    compiler.cxx_standard  2014
 } else {
     compiler.cxx_standard  2011
-    patchfiles-append      patch-src-SimpleRandomizer.cc.diff
+    # NOTE: patch SimpleRandomizer when built with gnutls
+    patchfiles-append   patch-src-SimpleRandomizer.cc.diff
+}
+
+# See: https://trac.macports.org/ticket/69563
+if {![variant_isset docs]} {
+    patchfiles-append   patch-doc-Makefile.am.diff
 }
 
 variant cares description {Add c-ares support} {
@@ -79,13 +93,9 @@ variant cares description {Add c-ares support} {
 }
 
 variant gnutls conflicts openssl description {Use GNU TLS instead of Apple built-in TLS library} {
-    # BUG: aria2 built with gnutls don't use the default cert on machine.
-    # Specify the ca path manually. https://github.com/aria2/aria2/issues/1636
-    # Tested with self-signed certificate whose ca added into /etc/ssl/cert.pem.
     configure.args-append   --without-appletls \
                             --with-gnutls \
-                            --with-libgnutls-prefix=${prefix} \
-                            --with-ca-bundle=/etc/ssl/cert.pem
+                            --with-libgnutls-prefix=${prefix}
     depends_lib-append      path:lib/pkgconfig/gnutls.pc:gnutls
 }
 
@@ -104,11 +114,11 @@ variant sqlite3 description {Add sqlite3 support} {
 
 # appletls not available on 10.6 or earlier
 if {${os.platform} eq "darwin" && ${os.major} <= 10} {
-        default_variants-append +gnutls
+    default_variants-append +gnutls
 }
 
 # libuv presently not available on 10.4 or earlier
 if {${os.platform} eq "darwin" && ${os.major} <= 8} {
-        depends_lib-delete      port:libuv
-        configure.args-delete   --with-libuv
+    depends_lib-delete      port:libuv
+    configure.args-delete   --with-libuv
 }

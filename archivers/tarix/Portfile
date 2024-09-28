@@ -16,11 +16,13 @@ long_description    tarix is a program for indexing tar archives so that selecti
                     that you can seek to arbitrary locations (at least on 512 byte boundaries) \
                     within the tar archive.
 homepage            https://github.com/fastcat/tarix
+checksum.skip       true
 
-github.tarball_from archive
-checksums           rmd160  a92562931e804b253fa86b440066c0fad88c8a7a \
-                    sha256  282fb508e2c4a402d62386259e00bbae2f4dd32cc8542060c1dde1d7586ee5d7 \
-                    size    37893
+# livecheck.regex result is not used directly but sorting alphabetially.
+#  Keep using the default github livecheck.
+# livecheck.type      regex
+# livecheck.url       https://github.com/fastcat/tarix/commits/master
+# livecheck.regex     {href="/fastcat/tarix/tree/([a-z0-9]{7})[a-z0-9]+" }
 
 depends_lib         port:glib2
 # setxattr declaration is not compatible with macOS fuse
