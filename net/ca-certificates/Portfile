@@ -84,7 +84,7 @@ post-activate       {
     }
 
     puts "Keychain CA cert count: [llength $trusted_certs]"
-    set print_cmd "/usr/bin/openssl x509 -inform pem -serial -subject -noout"
+    set print_cmd "/usr/bin/openssl x509 -inform pem -serial -issuer -startdate -enddate -subject -noout"
     set i 0
     foreach cert $trusted_certs {
         incr i
