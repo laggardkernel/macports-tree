@@ -2,6 +2,7 @@
 
 PortSystem          1.0
 PortGroup           python 1.0
+PortGroup           venv 1.0
 PortGroup           github 1.0
 
 github.setup        soimort you-get 0.4.1730 v
@@ -10,7 +11,7 @@ revision            0
 categories          net
 platforms           darwin
 supported_archs     noarch
-license             GPL-3 Nomirror
+license             MIT Nomirror
 maintainers         {@laggardkernel} openmaintainer
 description         Dumb downloader that scrapes the web
 long_description    You-Get is a tiny command-line utility to download media \
@@ -18,15 +19,28 @@ long_description    You-Get is a tiny command-line utility to download media \
                     there is no other handy way to do it.
 homepage            https://you-get.org/
 
-checksum.skip      true
+checksum.skip      yes
 
-# python_requires='>=3.8'
-# https://github.com/soimort/you-get
-
-variant socks description {Add socks proxy support} {
-    depends_lib-append      port:py${python.version}-socks
+variant socks description {Add socks proxy support} {}
+if {[variant_isset socks]} {
+    venv.pkg_extra-append  socks
 }
+# python_requires='>=3.8': https://github.com/soimort/you-get
+depends_run-append      port:rtmpdump
 
-depends_lib-append  port:py${python.version}-setuptools \
-                    port:py${python.version}-psutil \
-                    port:rtmpdump
+post-destroot {
+    # completions
+    xinstall -d -m 0755 ${destroot}${prefix}/share/bash-completion/completions
+    xinstall -m 0644 ${worksrcpath}/contrib/completion/you-get-completion.bash \
+        ${destroot}${prefix}/share/bash-completion/completions/you-get
+    xinstall -d -m 0755 ${destroot}${prefix}/share/zsh/site-functions
+    xinstall -m 0644 ${worksrcpath}/contrib/completion/_you-get \
+        ${destroot}${prefix}/share/zsh/site-functions/_you-get
+    xinstall -d -m 0755 ${destroot}${prefix}/share/fish/vendor_completions.d
+    xinstall -m 0644 ${worksrcpath}/contrib/completion/you-get.fish \
+        ${destroot}${prefix}/share/fish/vendor_completions.d/you-get.fish
+
+    foreach f [list README.md] {
+        xinstall -m 0644 ${worksrcpath}/${f} ${destroot}${prefix}/share/doc/${name}
+    }
+}
