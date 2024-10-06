@@ -7,7 +7,7 @@ PortGroup       legacysupport 1.1
 # Availability.h
 legacysupport.newest_darwin_requires_legacy 8
 
-github.setup    tmux tmux 3.5
+github.setup    tmux tmux 3.5a
 if {${subport} eq ${name}} {
     revision        0
     conflicts       tmux-devel
@@ -37,7 +37,6 @@ depends_lib     port:libevent \
                 port:libutf8proc \
                 port:ncurses
 configure.args-append \
-                --enable-sixel \
                 --enable-utf8proc \
                 --sysconfdir=${prefix}/etc
 
@@ -88,6 +87,9 @@ post-destroot {
     xinstall -m 0644 ${filespath}/ftdetect-tmux.vim ${destroot}${prefix}/share/vim/vimfiles/ftdetect/tmux.vim
 }
 
+variant sixel description {Support SIXEL graphics} {
+    configure.args-append   --enable-sixel
+}
 
 variant fps_60 description {Always force 60 fps} {
     post-patch {
@@ -95,6 +97,8 @@ variant fps_60 description {Always force 60 fps} {
         reinplace {s|^#define TTY_BLOCK_INTERVAL .*$|#define TTY_BLOCK_INTERVAL 16667 /* 60 fps */|} ${worksrcpath}/tty.c
     } 
 }
+
+default_variants-append +sixel
 
 notes {
     On legacy systems, consider installing port tmux-pasteboard to\
