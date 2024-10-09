@@ -9,13 +9,13 @@ legacysupport.newest_darwin_requires_legacy 8
 
 github.setup    tmux tmux 3.5a
 if {${subport} eq ${name}} {
-    revision        0
+    revision        1
     conflicts       tmux-devel
 }
 subport tmux-devel {
     github.setup    tmux tmux 7c30056d96689cc8a66c748e7a18e180665b7d14
     version         20240927-[string range ${github.version} 0 6]
-    revision        0
+    revision        1
     conflicts       tmux
 }
 categories      sysutils
@@ -87,18 +87,24 @@ post-destroot {
     xinstall -m 0644 ${filespath}/ftdetect-tmux.vim ${destroot}${prefix}/share/vim/vimfiles/ftdetect/tmux.vim
 }
 
-variant sixel description {Support SIXEL graphics} {
+variant jemalloc description "Use jemalloc" {
+    # https://github.com/tmux/tmux/commit/3c2621b
+    configure.args-append   --enable-jemalloc
+    depends_lib-append      path:lib/pkgconfig/jemalloc.pc:jemalloc
+}
+
+variant sixel description "Support SIXEL graphics" {
     configure.args-append   --enable-sixel
 }
 
-variant fps_60 description {Always force 60 fps} {
+variant fps_60 description "Always force 60 fps" {
     post-patch {
         # 1_000_000/fps
         reinplace {s|^#define TTY_BLOCK_INTERVAL .*$|#define TTY_BLOCK_INTERVAL 16667 /* 60 fps */|} ${worksrcpath}/tty.c
     } 
 }
 
-default_variants-append +sixel
+default_variants-append +jemalloc +sixel
 
 notes {
     On legacy systems, consider installing port tmux-pasteboard to\
