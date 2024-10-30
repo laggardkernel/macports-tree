@@ -30,7 +30,7 @@ git.branch          v${version}
 build {
     file mkdir ${worksrcpath}/libexec
     system -W ${worksrcpath} "
-        export GEM_HOME='${worksrcpath}/libexec' \
+        export GEM_HOME=${worksrcpath}/libexec \
         && /usr/bin/gem build lunchy.gemspec \
         && /usr/bin/gem install lunchy-${version}.gem
     "
@@ -38,14 +38,13 @@ build {
 
 destroot {
     # libexec
-    xinstall -d -m 0755 ${destroot}${prefix}/libexec/${name}
-    move ${worksrcpath}/libexec ${destroot}${prefix}/libexec/${name}/
+    file rename ${worksrcpath}/libexec ${destroot}${prefix}/libexec/${name}/
 
     # bin helper
     xinstall -d -m 0755 ${destroot}${prefix}/libexec/${name}/bin
     set outfile [open "${destroot}${prefix}/libexec/${name}/bin/lunchy" w 0755]
     puts ${outfile} "#!/bin/bash"
-    puts ${outfile} "GEM_HOME='${prefix}/libexec/${name}/libexec' exec '${prefix}/libexec/${name}/libexec/bin/lunchy' \"$@\""
+    puts ${outfile} "GEM_HOME='${prefix}/libexec/${name}/libexec' '${prefix}/libexec/${name}/libexec/bin/lunchy' \"$@\""
     close ${outfile}
     ln -s ${prefix}/libexec/${name}/bin/${name} ${destroot}${prefix}/bin/${name}
 
@@ -60,4 +59,6 @@ destroot {
     # misc: license and *.md
     xinstall -m 0644 ${worksrcpath}/LICENSE ${destroot}${prefix}/libexec/${name}
     xinstall -m 0644 {*}[glob ${worksrcpath}/*.md] ${destroot}${prefix}/libexec/${name}
+
+    system "chown -R ${install.user}:${install.group} ${destroot}${prefix}"
 }

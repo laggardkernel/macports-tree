@@ -29,13 +29,14 @@ extract             {}
 configure           {}
 
 build {
-    file mkdir ${workpath}/npm_cache
     file mkdir ${worksrcpath}/libexec
-    system "${prefix}/bin/npm install -ddd --global --build-from-source --cache=${workpath}/npm_cache --prefix=${worksrcpath}/libexec ${distpath}/${distfiles}"
+    system "${prefix}/bin/npm install -ddd --global --build-from-source --prefix=${worksrcpath}/libexec ${distpath}/${distfiles}"
 }
 
 destroot {
     file rename ${worksrcpath}/libexec ${destroot}${prefix}/libexec/${name}
     ln -s ${prefix}/libexec/${name}/bin/markdownlint \
         ${destroot}${prefix}/bin/markdownlint
+
+    system "chown -R ${install.user}:${install.group} ${destroot}${prefix}"
 }

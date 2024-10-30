@@ -18,7 +18,7 @@ github.tarball_from archive
 checksum.skip       true
 
 patchfiles          patch-ExtKeyUsage.diff
-build.env           GO111MODULE=on
+build.env-append    GO111MODULE=on
 build.args          -ldflags="-s -w -X main.Version=${github.tag_prefix}${version}" \
                     "-trimpath"
 

@@ -21,7 +21,6 @@ revision            0
 checksum.skip       true
 
 depends_run         path:bin/node:nodejs18
-build.env           COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 
 use_configure       no
 
@@ -50,7 +49,7 @@ build {
         # yarn cache folder: {workpath}/.home/.yarn/berry/cache
         # Switch to yarn 2 since 0.27.0-rc.6. Global cache is disabled by default.
         # yarn set version berry/stable
-        system "cd ${worksrcpath} && yarn --version && yarn config set enableGlobalCache false && yarn install && yarn build"
+        system -W ${worksrcpath} "yarn --version && yarn config set enableGlobalCache false && yarn install && yarn build"
         # NOTE: It cost a lot time during tar bzip2 archive
     }
 }
@@ -67,6 +66,8 @@ destroot {
         reinplace s%@@PREFIX@@%${prefix}%g "${destroot}${prefix}/libexec/${name}/bin/${helper}"
         ln -s "${prefix}/libexec/${name}/bin/${helper}" "${destroot}${prefix}/bin/${helper}"
     }
+
+    system "chown -R ${install.user}:${install.group} ${destroot}${prefix}"
 }
 
 post-destroot {
@@ -86,6 +87,8 @@ post-destroot {
 
     xinstall -d -m 755 ${destroot}/Library/LaunchDaemons
     ln -sf ${prefix}/etc/LaunchDaemons/org.macports.${name}/org.macports.${name}.plist ${destroot}/Library/LaunchDaemons/
+
+    system "chown -R ${install.user}:wheel ${destroot}${prefix}/etc/LaunchDaemons"
 }
 
 post-activate {

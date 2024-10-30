@@ -37,6 +37,8 @@ post-destroot {
 
     xinstall -d -m 755 ${destroot}/Library/LaunchDaemons
     ln -sf ${plist_file} ${destroot}/Library/LaunchDaemons/
+
+    system "chown -R ${install.user}:wheel ${destroot}${prefix}/etc/LaunchDaemons"
 }
 
 post-activate {
