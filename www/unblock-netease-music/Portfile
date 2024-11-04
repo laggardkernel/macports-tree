@@ -2,6 +2,7 @@
 
 PortSystem          1.0
 PortGroup           github 1.0
+PortGroup           node_venv 1.0
 
 name                unblock-netease-music
 categories          www
@@ -12,83 +13,83 @@ maintainers         {@laggardkernel} openmaintainer
 description         Revive unavailable songs for Netease Cloud Music
 long_description    反代音源解锁网易云音乐客户端变灰歌曲
 # homepage            https://github.com/nondanee/UnblockNeteaseMusic
-# homepage            https://github.com/1715173329/UnblockNeteaseMusic
 homepage            https://github.com/UnblockNeteaseMusic/server
 
 github.setup        UnblockNeteaseMusic server 0.27.8-patch.1 v
-github.tarball_from archive
 revision            0
+github.tarball_from archive
 checksum.skip       true
 
-depends_run         path:bin/node:nodejs18
+# Revert change made by PortGroup npm, configure for archive
+extract.suffix      .tar.gz
+extract.only        [portextract::disttagclean $distfiles]
 
-use_configure       no
-
-variant development description {Install node_modules} {
-    depends_build-append    path:bin/yarn:yarn
-}
+variant development description {Install node_modules} {}
 # default_variants    +development
 
 patch {
-    reinplace {s|5 \* 1e3|8 \* 1e3|} ${worksrcpath}/src/provider/select.js
+    reinplace {s|5 \* 1e3|8 \* 1e3|} ./src/provider/select.js
     # precompiled entries are included starting from 0.27
-    # reinplace {s|5 \* 1e3|8 \* 1e3|} ${worksrcpath}/precompiled/app.js
+    # reinplace {s|5 \* 1e3|8 \* 1e3|} ./precompiled/app.js
     # # 0.27.0-b9
-    # reinplace {s|< 5000|< 8000|} ${worksrcpath}/precompiled/app.js
+    # reinplace {s|< 5000|< 8000|} ./precompiled/app.js
     # # 0.27.0-rc.6
-    # reinplace {s|< 5 \* 1000|< 8 \* 1000|} ${worksrcpath}/precompiled/app.js
+    # reinplace {s|< 5 \* 1000|< 8 \* 1000|} ./precompiled/app.js
     # # 0.27.0-rc.6
-    # reinplace {s|<5e3|<8e3|} ${worksrcpath}/precompiled/app.js
+    # reinplace {s|<5e3|<8e3|} ./precompiled/app.js
     # 0.27.1
-    reinplace {s|5e3>|8e3>|} ${worksrcpath}/precompiled/app.js
+    reinplace {s|5e3>|8e3>|} ./precompiled/app.js
     # 0.27.7 https://github.com/UnblockNeteaseMusic/server/issues/1415
 }
 
-build {
-    if {[variant_isset development]} {
-        # yarn cache folder: {workpath}/.home/.yarn/berry/cache
-        # Switch to yarn 2 since 0.27.0-rc.6. Global cache is disabled by default.
-        # yarn set version berry/stable
-        system -W ${worksrcpath} "yarn --version && yarn config set enableGlobalCache false && yarn install && yarn build"
-        # NOTE: It cost a lot time during tar bzip2 archive
-    }
+# set node_venv.yarn_bin {}
+options node_venv.yarn_bin
+default node_venv.yarn_bin {}
+pre-build {
+    node_venv.yarn_bin-append ${prefix}/bin/node \
+        [lindex [glob "${worksrcpath}/.yarn/releases/yarn-*.cjs"] 0]
+}
+# delay evaluation thru default
+default build.cmd {
+    rm -rf ./precompiled
+    && ${node_venv.yarn_bin} install && ${node_venv.yarn_bin} build
+}
+if {![variant_isset development]} {
+    build {}
 }
 
-destroot {
-    # NOTE: ${worksrcpath} is a link to the unpacked dir
-    xinstall -d -m 0755 ${destroot}${prefix}/libexec/${name}/lib
-    move {*}[lrange [glob ${worksrcpath}/{.*,*}] 2 end] ${destroot}${prefix}/libexec/${name}/lib
+node_venv.console_scripts-append unblock-nm unblock-nm-bridge
+pre-destroot {
+    file rename ${worksrcpath} ${node_venv.workpath_dir}/lib
 
-    xinstall -d -m 0755 ${destroot}${prefix}/libexec/${name}/bin
-    foreach helper {unblock-nm unblock-nm-bridge} {
-        xinstall -m 0755 "${filespath}/${helper}" "${destroot}${prefix}/libexec/${name}/bin/"
-        reinplace s%@@NAME@@%${name}%g     "${destroot}${prefix}/libexec/${name}/bin/${helper}"
-        reinplace s%@@PREFIX@@%${prefix}%g "${destroot}${prefix}/libexec/${name}/bin/${helper}"
-        ln -s "${prefix}/libexec/${name}/bin/${helper}" "${destroot}${prefix}/bin/${helper}"
+    xinstall -d "${node_venv.workpath_dir}/bin"
+    foreach f ${node_venv.console_scripts} {
+        xinstall -m 0755 "${filespath}/${f}" "${node_venv.workpath_dir}/bin/"
+        reinplace s%@@NAME@@%${name}%g       "${node_venv.workpath_dir}/bin/${f}"
+        reinplace s%@@PREFIX@@%${prefix}%g   "${node_venv.workpath_dir}/bin/${f}"
     }
-
-    system "chown -R ${install.user}:${install.group} ${destroot}${prefix}"
 }
 
 post-destroot {
-    # 'daemondo' is limited, use raw plist to pass env
-    xinstall -d ${destroot}${prefix}/etc/LaunchDaemons/org.macports.${name}/
-    xinstall -m 644 ${filespath}/org.macports.${name}.plist ${destroot}${prefix}/etc/LaunchDaemons/org.macports.${name}/
+    set pkg.bundle_id org.macports.${name}
 
-    reinplace s%@@NAME@@%${name}%g ${destroot}${prefix}/etc/LaunchDaemons/org.macports.${name}/org.macports.${name}.plist
-    reinplace s%@@PREFIX@@%${prefix}%g ${destroot}${prefix}/etc/LaunchDaemons/org.macports.${name}/org.macports.${name}.plist
+    # 'daemondo' is limited, use raw plist to pass env
+    xinstall -d ${destroot}${prefix}/etc/LaunchDaemons/${pkg.bundle_id}/
+    xinstall -m 644 ${filespath}/${pkg.bundle_id}.plist ${destroot}${prefix}/etc/LaunchDaemons/${pkg.bundle_id}/
+
+    reinplace s%@@NAME@@%${name}%g ${destroot}${prefix}/etc/LaunchDaemons/${pkg.bundle_id}/${pkg.bundle_id}.plist
+    reinplace s%@@PREFIX@@%${prefix}%g ${destroot}${prefix}/etc/LaunchDaemons/${pkg.bundle_id}/${pkg.bundle_id}.plist
     if {[variant_isset development]} {
         reinplace "s%@@ENVIRONMENT@@%<key>DEVELOPMENT</key><string>true</string>%g" \
-            ${destroot}${prefix}/etc/LaunchDaemons/org.macports.${name}/org.macports.${name}.plist
+            ${destroot}${prefix}/etc/LaunchDaemons/${pkg.bundle_id}/${pkg.bundle_id}.plist
     } else {
         reinplace -E "s%@@ENVIRONMENT@@%%g" \
-            ${destroot}${prefix}/etc/LaunchDaemons/org.macports.${name}/org.macports.${name}.plist
+            ${destroot}${prefix}/etc/LaunchDaemons/${pkg.bundle_id}/${pkg.bundle_id}.plist
     }
 
     xinstall -d -m 755 ${destroot}/Library/LaunchDaemons
-    ln -sf ${prefix}/etc/LaunchDaemons/org.macports.${name}/org.macports.${name}.plist ${destroot}/Library/LaunchDaemons/
-
-    system "chown -R ${install.user}:wheel ${destroot}${prefix}/etc/LaunchDaemons"
+    ln -sf ${prefix}/etc/LaunchDaemons/${pkg.bundle_id}/${pkg.bundle_id}.plist \
+        ${destroot}/Library/LaunchDaemons/
 }
 
 post-activate {
