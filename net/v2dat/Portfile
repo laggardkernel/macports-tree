@@ -19,7 +19,8 @@ livecheck.type      regex
 livecheck.url       https://github.com/urlesistiana/v2dat/commits
 livecheck.regex     {/commit/([a-z0-9]+)"}
 
-build.env-append    GO111MODULE=on
+# re-enable GO11MODUEL GOPROXY
+go.offline_build    no
 build.args          -ldflags="-s -w" "-trimpath"
 
 destroot {
