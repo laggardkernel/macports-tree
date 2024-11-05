@@ -2,6 +2,7 @@
 
 PortSystem          1.0
 PortGroup           github 1.0
+PortGroup           ruby_venv 1.0
 
 github.setup        eddiezane lunchy 0.10.4 v
 revision            1
@@ -16,37 +17,16 @@ maintainers         {@laggardkernel} openmaintainer
 description         Friendly wrapper for launchctl
 homepage            https://github.com/eddiezane/lunchy
 
-# use the system one instead
-# depends_run         path:bin/ruby:ruby30
-use_configure       no
-
-# WARN: ruby gem needs to be build from git repo, otherwise
-# libexec/gems/pkg-version/ will be empty. 'PortGroup github' only serves as
-# checklive provider.
+# This very pkg depends on git repo in gemspec.
 fetch.type          git
-git.url             https://github.com/eddiezane/lunchy.git
-git.branch          v${version}
 
-build {
-    file mkdir ${worksrcpath}/libexec
-    system -W ${worksrcpath} "
-        export GEM_HOME=${worksrcpath}/libexec \
-        && /usr/bin/gem build lunchy.gemspec \
-        && /usr/bin/gem install lunchy-${version}.gem
-    "
-}
-
-destroot {
-    # libexec
-    file rename ${worksrcpath}/libexec ${destroot}${prefix}/libexec/${name}/
-
+post-destroot {
     # bin helper
-    xinstall -d -m 0755 ${destroot}${prefix}/libexec/${name}/bin
-    set outfile [open "${destroot}${prefix}/libexec/${name}/bin/lunchy" w 0755]
-    puts ${outfile} "#!/bin/bash"
-    puts ${outfile} "GEM_HOME='${prefix}/libexec/${name}/libexec' '${prefix}/libexec/${name}/libexec/bin/lunchy' \"$@\""
-    close ${outfile}
-    ln -s ${prefix}/libexec/${name}/bin/${name} ${destroot}${prefix}/bin/${name}
+    xinstall -d ${destroot}${ruby_venv.prefix_dir}/bin
+    set fobj [open "${destroot}${ruby_venv.prefix_dir}/bin/${name}" w 0755]
+    puts ${fobj} "#!/bin/bash"
+    puts ${fobj} "GEM_HOME='${gem_home.prefix_dir}' exec '${gem_home.prefix_dir}/bin/${name}' \"$@\""
+    close ${fobj}
 
     # completions
     xinstall -d -m 0755 ${destroot}${prefix}/share/bash-completion/completions
@@ -57,8 +37,6 @@ destroot {
         ${destroot}${prefix}/share/zsh/site-functions/_lunchy
 
     # misc: license and *.md
-    xinstall -m 0644 ${worksrcpath}/LICENSE ${destroot}${prefix}/libexec/${name}
-    xinstall -m 0644 {*}[glob ${worksrcpath}/*.md] ${destroot}${prefix}/libexec/${name}
-
-    system "chown -R ${install.user}:${install.group} ${destroot}${prefix}"
+    xinstall -m 0644 ${worksrcpath}/LICENSE ${destroot}${ruby_venv.prefix_dir}
+    xinstall -m 0644 {*}[glob ${worksrcpath}/*.md] ${destroot}${ruby_venv.prefix_dir}
 }
