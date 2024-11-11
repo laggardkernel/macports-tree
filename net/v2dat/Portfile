@@ -3,7 +3,7 @@
 PortSystem          1.0
 PortGroup           golang 1.0
 
-go.setup            github.com/urlesistiana/v2dat 47b8ee51fb528e11e1a83453b7e767a18d20d1f7
+go.setup            github.com/urlesistiana/v2dat 47b8ee5
 revision            0
 categories          net
 license             GPL-3 Nomirror
@@ -15,9 +15,9 @@ homepage            https://github.com/urlesistiana/v2dat/
 
 checksum.skip       true
 # livecheck.regex result is not used directly but sorting alphabetially.
-livecheck.type      regex
+livecheck.type      regexm
 livecheck.url       https://github.com/urlesistiana/v2dat/commits
-livecheck.regex     {/commit/([a-z0-9]+)"}
+livecheck.regex     {/commit/([a-z0-9]{7})[a-z0-9]+}
 
 # re-enable GO11MODUEL GOPROXY
 go.offline_build    no
