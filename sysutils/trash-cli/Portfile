@@ -20,7 +20,7 @@ long_description    trash-cli trashes files recording the original path, \
 homepage            https://github.com/andreafrancia/trash-cli
 
 github.tarball_from archive
-checksum.skip       true
+checksum.skip       yes
 
 depends_lib-append  port:py${python.version}-setuptools \
                     port:py${python.version}-six \

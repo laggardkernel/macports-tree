@@ -17,7 +17,7 @@ description         download utility with resuming and segmented downloading
 long_description    aria2 is a download utility with resuming and segmented \
                     downloading. Supported protocols are HTTP/HTTPS/FTP/BitTorrent.
 
-checksum.skip       true
+checksum.skip       yes
 
 depends_build-append    port:pkgconfig \
                         port:gettext

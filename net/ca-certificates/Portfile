@@ -17,7 +17,7 @@ long_description    ${description}
 homepage            https://curl.se/docs/caextract.html
 master_sites        https://curl.se/ca/
 distfiles           cacert-${version}.pem
-checksum.skip       true
+checksum.skip       yes
 
 livecheck.type      regex
 livecheck.url       https://curl.se/docs/caextract.html

@@ -18,7 +18,7 @@ homepage            https://github.com/UnblockNeteaseMusic/server
 github.setup        UnblockNeteaseMusic server 0.27.8-patch.1 v
 revision            0
 github.tarball_from archive
-checksum.skip       true
+checksum.skip       yes
 
 # Revert change made by PortGroup npm, configure for archive
 extract.suffix      .tar.gz

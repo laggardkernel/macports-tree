@@ -17,7 +17,7 @@ homepage            https://github.com/igorshubovych/markdownlint-cli
 
 master_sites        https://registry.npmjs.org/${name}/-/
 distfiles           ${name}-${version}.tgz
-checksum.skip       true
+checksum.skip       yes
 
 livecheck.type      regex
 livecheck.url       https://www.npmjs.com/package/${name}?activeTab=versions

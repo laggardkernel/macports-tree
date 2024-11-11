@@ -31,7 +31,7 @@ homepage        https://tmux.github.io
 license         BSD Nomirror
 
 github.tarball_from     releases
-checksum.skip           true
+checksum.skip           yes
 
 depends_build   path:bin/pkg-config:pkgconfig
 depends_lib     port:libevent \

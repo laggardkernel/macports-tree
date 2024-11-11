@@ -13,7 +13,7 @@ description         A cli tool that can unpack v2ray data packages
 long_description    ${description}
 homepage            https://github.com/urlesistiana/v2dat/
 
-checksum.skip       true
+checksum.skip       yes
 # livecheck.regex result is not used directly but sorting alphabetially.
 livecheck.type      regexm
 livecheck.url       https://github.com/urlesistiana/v2dat/commits

@@ -16,7 +16,7 @@ long_description    tarix is a program for indexing tar archives so that selecti
                     that you can seek to arbitrary locations (at least on 512 byte boundaries) \
                     within the tar archive.
 homepage            https://github.com/fastcat/tarix
-checksum.skip       true
+checksum.skip       yes
 
 # livecheck.regex result is not used directly but sorting alphabetially.
 #  Keep using the default github livecheck.
