@@ -3,6 +3,9 @@
 PortSystem          1.0
 PortGroup           golang 1.0
 
+name                mkcert-custom
+conflicts           mkcert
+
 go.setup            github.com/FiloSottile/mkcert 1.4.4 v
 revision            0
 
@@ -24,7 +27,8 @@ build.args          -ldflags="-s -w -X main.Version=${github.tag_prefix}${versio
                     "-trimpath"
 
 destroot {
-    xinstall -m 0755 ${worksrcpath}/${name} ${destroot}${prefix}/bin/${name}
+    set bin_name [string range $name 0 [expr {[string first "-" $name] - 1}]]
+    xinstall -m 0755 ${worksrcpath}/${bin_name} ${destroot}${prefix}/bin/${bin_name}
     xinstall -d -m 0755 ${destroot}${prefix}/share/doc/${name}
     foreach f [list README.md] {
         xinstall -m 0644 ${worksrcpath}/${f} ${destroot}${prefix}/share/doc/${name}

@@ -4,6 +4,9 @@ PortSystem          1.0
 PortGroup           compiler_blacklist_versions 1.0
 PortGroup           github 1.0
 
+name                aria2-custom
+conflicts           aria2
+
 github.setup        aria2 aria2 1.37.0 release-
 revision            5
 categories          net
