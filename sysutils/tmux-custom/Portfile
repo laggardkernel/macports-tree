@@ -14,7 +14,7 @@ if {${subport} eq ${name}} {
     conflicts       tmux-devel
 }
 subport tmux-devel-custom {
-    github.setup    tmux tmux c8677d3272b69587d8c4e7e5ef9da405e552e8ae
+    github.setup    tmux tmux ef68debc8d9e0e5567d328766f705bb1f42b7c51
     version         20241111-[string range ${github.version} 0 6]
     revision        1
     conflicts       tmux
