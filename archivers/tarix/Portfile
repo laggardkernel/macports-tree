@@ -5,6 +5,8 @@ PortGroup           github 1.0
 
 github.setup        fastcat tarix 1.0.9 tarix-
 revision            1
+github.tarball_from archive
+
 categories          archivers
 supported_archs     noarch
 license             GPL-2.0 Nomirror

@@ -7,6 +7,7 @@ PortGroup           github 1.0
 
 github.setup        soimort you-get 0.4.1743 v
 revision            0
+github.tarball_from archive
 
 categories          net
 platforms           darwin
