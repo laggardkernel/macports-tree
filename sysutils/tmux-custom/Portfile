@@ -14,8 +14,8 @@ if {${subport} eq ${name}} {
     conflicts       tmux-devel
 }
 subport tmux-devel-custom {
-    github.setup    tmux tmux ef68debc8d9e0e5567d328766f705bb1f42b7c51
-    version         20241111-[string range ${github.version} 0 6]
+    github.setup    tmux tmux 7be0613657215b5d712d2375c14e660709428925
+    version         20250522-[string range ${github.version} 0 6]
     revision        1
     conflicts       tmux
 }
@@ -42,6 +42,7 @@ configure.args-append \
                 --sysconfdir=${prefix}/etc
 
 subport tmux-devel-custom {
+    github.tarball_from     archive
     use_autoreconf          yes
     autoreconf.cmd          ./autogen.sh
     autoreconf.args
@@ -52,9 +53,6 @@ subport tmux-devel-custom {
         set reinplace_cmd [subst -nobackslashes -nocommands {s/AC_INIT\(\[tmux\], (next-[0-9]+\.[0-9]+)\)/AC_INIT([tmux], \1 (${version}))/g}]
         reinplace -E $reinplace_cmd ${worksrcpath}/configure.ac
     }
-
-    # https://github.com/tmux/tmux/issues/4119
-    patchfiles-append       patch-devel-gcc4.diff
 }
 
 platform darwin {
