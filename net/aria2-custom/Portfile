@@ -8,7 +8,8 @@ name                aria2-custom
 conflicts           aria2
 
 github.setup        aria2 aria2 1.37.0 release-
-revision            5
+github.tarball_from archive
+revision            6
 categories          net
 platforms           darwin
 maintainers         {mps @Schamschula}
