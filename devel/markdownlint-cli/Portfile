@@ -19,8 +19,9 @@ master_sites        https://registry.npmjs.org/${name}/-/
 distfiles           ${name}-${version}.tgz
 checksum.skip       yes
 
-livecheck.type      regex
-livecheck.url       https://www.npmjs.com/package/${name}?activeTab=versions
-livecheck.regex     {href=.*?/package/markdownlint-cli/v/(\d+(?:\.\d+)+)"}
+# Blocked by Cloudflare
+# livecheck.type      regex
+# livecheck.url       https://www.npmjs.com/package/${name}?activeTab=versions
+# livecheck.regex     {href=.*?/package/markdownlint-cli/v/(\d+(?:\.\d+)+)"}
 
 node_venv.console_scripts-append markdownlint
