@@ -29,45 +29,42 @@ default venv.prefix_dir {${prefix}/${venv.relative_dir}}
 default venv.pkg_path {${worksrcpath}}
 
 default use_configure no
+default build.cmd {[venv_get_defaults build_cmd]}
+default build.args {[venv_get_defaults build_args]}
 
-# delay some actions after Portfile sourced: depends, port ${name}.
+# delay accessing python.*, venv.* values after Portfile sourced
 proc venv::add_port_actions {} {
-    global python.version python.branch python.bin \
-        venv.workpath_dir venv.prefix_dir venv.pkg_path venv.pkg_extra venv.console_scripts \
-        destroot install.user install.group name
+    global name python.version
 
-    # Delay default statement, other {option}-append will trigger read trace.
+    # Delay default statement, otherwise when {option}-append in Portfile
+    #  triggers read trace, default value will be insert first.
     default venv.console_scripts {[list ${name}]}
-
-    # Default depends, pkg extras, console_scripts
     depends_build-append port:py${python.version}-pip
-    if {![info exists venv.pkg_extra]} {
-        set venv::pkg_extra_str ""
-    } else {
-        set venv::pkg_extra_str "[join ${venv.pkg_extra} ,]"
-        set venv::pkg_extra_str "\[${venv::pkg_extra_str}\]"
-    }
-
-    # delay evaluation thru default
-    default build.cmd {
-        ${python.bin} -m venv ${venv.workpath_dir}
-        && ${venv.workpath_dir}/bin/pip install -U pip
-        && ${venv.workpath_dir}/bin/pip install ${venv.pkg_path}${venv::pkg_extra_str}
-    }
-
-    destroot {
-        file rename ${venv.workpath_dir} ${destroot}${venv.prefix_dir}
-        system "chown -R ${install.user}:${install.group} ${destroot}${venv.prefix_dir}"
-
-        foreach f ${venv.console_scripts} {
-            ln -s ${venv.prefix_dir}/bin/${f} ${destroot}${prefix}/bin/${f}
-        }
-
-        venv.rewrite_shebang ${destroot}${venv.prefix_dir}/bin \
-            ${venv.prefix_dir}/bin/python${python.branch}
-    }
 }
 port::register_callback venv::add_port_actions
+
+proc venv_get_defaults {var} {
+    global python.bin \
+        venv.workpath_dir venv.prefix_dir venv.pkg_path venv.pkg_extra
+    switch -- $var {
+        build_cmd {
+            return "${python.bin} -m venv ${venv.workpath_dir} \
+            && ${venv.workpath_dir}/bin/pip install"
+        }
+        build_args {
+            if {![info exists venv.pkg_extra]} {
+                set venv::pkg_extra_str ""
+            } else {
+                set venv::pkg_extra_str "[join ${venv.pkg_extra} ,]"
+                set venv::pkg_extra_str "\[${venv::pkg_extra_str}\]"
+            }
+            return "${venv.pkg_path}${venv::pkg_extra_str}"
+        }
+        default {
+            error "unknown option $var"
+        }
+    }
+}
 
 proc venv::search_console_scripts {dir} {
     set scripts [list]
@@ -122,4 +119,16 @@ proc venv.rewrite_shebang {dir interp} {
     foreach f ${scripts} {
         venv::_rewrite_shebang ${f} ${interp}
     }
+}
+
+destroot {
+    file rename ${venv.workpath_dir} ${destroot}${venv.prefix_dir}
+    system "chown -R ${install.user}:${install.group} ${destroot}${venv.prefix_dir}"
+
+    foreach f ${venv.console_scripts} {
+        ln -s ${venv.prefix_dir}/bin/${f} ${destroot}${prefix}/bin/${f}
+    }
+
+    venv.rewrite_shebang ${destroot}${venv.prefix_dir}/bin \
+        ${venv.prefix_dir}/bin/python${python.branch}
 }
