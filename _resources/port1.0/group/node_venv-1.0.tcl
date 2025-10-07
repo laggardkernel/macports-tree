@@ -6,8 +6,8 @@ namespace eval node_venv {
 # https://github.com/macports/macports-ports/blob/master/_resources/port1.0/group/npm-1.0.tcl
 PortGroup npm 1.0
 # TEMP: npm10 fails to be built on some versions of macOS
-default npm.version 9
-default npm.nodejs_version 18
+default npm.version 10
+default npm.nodejs_version 22
 # revert 'build {}' in PortGroup npm, use build.cmd
 ditem_key ${org.macports.build} procedure portbuild::build_main
 
