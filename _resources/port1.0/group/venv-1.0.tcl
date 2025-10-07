@@ -32,19 +32,21 @@ default use_configure no
 default build.cmd {[venv_get_defaults build_cmd]}
 default build.args {[venv_get_defaults build_args]}
 
-# delay accessing python.*, venv.* values after Portfile sourced
+# WARN:
+# - {option}-append triggers read trace, which evaluates default declaration.
+#   Delay {option}-append (with default access) thru callback or {[]} evaluation,
+#   to make sure pkg Portfile sourced first.
+# - list default should be handled thru callback to delay after Portfile sourced.
+#   Otherwise -append in Portfile causes the default value always prepended first.
 proc venv::add_port_actions {} {
-    global name python.version
-
-    # Delay default statement, otherwise when {option}-append in Portfile
-    #  triggers read trace, default value will be insert first.
+    global name python.version venv.console_scripts
     default venv.console_scripts {[list ${name}]}
     depends_build-append port:py${python.version}-pip
 }
 port::register_callback venv::add_port_actions
 
 proc venv_get_defaults {var} {
-    global python.bin \
+    global name python.bin \
         venv.workpath_dir venv.prefix_dir venv.pkg_path venv.pkg_extra
     switch -- $var {
         build_cmd {

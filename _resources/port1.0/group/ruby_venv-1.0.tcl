@@ -15,35 +15,40 @@ default gem_home.workpath_dir {${workpath}/${gem_home.relative_dir}}
 default gem_home.prefix_dir {${prefix}/${gem_home.relative_dir}}
 
 use_configure no
-
+default build.cmd {[ruby_venv_get_defaults build_cmd]}
 default build.target ""
-default build.cmd {
-    ${gem.bin} build ${name}.gemspec \
-    && echo 'Installing gem' \
-    && ${gem.bin} install --verbose ${name}-${version}.gem
-}
 
 proc ruby_venv::add_port_actions {} {
-    global gem_home.workpath_dir ruby_venv.workpath_dir \
-        ruby_venv.prefix_dir ruby_venv.console_scripts \
-        install.user install.group destroot name
-
-    # Delay default statement, other {option}-append will trigger read trace.
+    global name gem_home.workpath_dir ruby_venv.console_scripts
     default ruby_venv.console_scripts {[list ${name}]}
-
     build.env-append GEM_HOME=${gem_home.workpath_dir}
-    pre-build {
-        file mkdir ${gem_home.workpath_dir}
-    }
-    destroot {
-        file rename ${ruby_venv.workpath_dir} ${destroot}${ruby_venv.prefix_dir}
-        system "chown -R ${install.user}:${install.group} ${destroot}${ruby_venv.prefix_dir}"
-
-        foreach f ${ruby_venv.console_scripts} {
-            ln -s ${ruby_venv.prefix_dir}/bin/${f} ${destroot}${prefix}/bin/${f}
-        }
-    }
 }
 port::register_callback ruby_venv::add_port_actions
 
+proc ruby_venv_get_defaults {var} {
+    global name version gem.bin
+    switch -- $var {
+        build_cmd {
+            return "${gem.bin} build ${name}.gemspec \
+            && echo 'Installing gem' \
+            && ${gem.bin} install --verbose ${name}-${version}.gem"
+        }
+        default {
+            error "unknown option $var"
+        }
+    }
+}
+
+pre-build {
+    file mkdir ${gem_home.workpath_dir}
+}
+
+destroot {
+    file rename ${ruby_venv.workpath_dir} ${destroot}${ruby_venv.prefix_dir}
+    system "chown -R ${install.user}:${install.group} ${destroot}${ruby_venv.prefix_dir}"
+
+    foreach f ${ruby_venv.console_scripts} {
+        ln -s ${ruby_venv.prefix_dir}/bin/${f} ${destroot}${prefix}/bin/${f}
+    }
+}
 # TODO: brew bin.env_script_all_files(libexec/"bin", GEM_HOME: ENV["GEM_HOME"])
