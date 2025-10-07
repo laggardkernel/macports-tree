@@ -3,6 +3,7 @@
 PortSystem          1.0
 PortGroup           github 1.0
 PortGroup           ruby_venv 1.0
+PortGroup           lkutil 1.0
 
 github.setup        eddiezane lunchy 0.10.4 v
 revision            1
@@ -22,11 +23,8 @@ fetch.type          git
 
 post-destroot {
     # bin helper
-    xinstall -d ${destroot}${ruby_venv.prefix_dir}/bin
-    set fobj [open "${destroot}${ruby_venv.prefix_dir}/bin/${name}" w 0755]
-    puts ${fobj} "#!/bin/bash"
-    puts ${fobj} "GEM_HOME='${gem_home.prefix_dir}' exec '${gem_home.prefix_dir}/bin/${name}' \"$@\""
-    close ${fobj}
+    lkutil_env_script_all_files ${destroot}${gem_home.prefix_dir}/bin \
+        ${destroot}${ruby_venv.prefix_dir}/bin [list GEM_HOME ${gem_home.prefix_dir}]
 
     # completions
     xinstall -d -m 0755 ${destroot}${prefix}/share/bash-completion/completions
