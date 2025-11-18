@@ -38,7 +38,7 @@ post-patch {
     # Accept: */*,application/metalink4+xml,application/metalink+xml
     # inreplace "src/HttpRequest.cc", "if (acceptMetalink_)", "if (false)"
     # Remove default header when metalink is disabled: Accept: */*
-    # reinplace {s|(^\s*builtinHds\.emplace_back.+Accept:.+$)|// $1|} ${worksrcpath}/src/HttpRequest.cc
+    # reinplace -E {s|(^\s*builtinHds\.emplace_back.+Accept:.+$)|// $1|} ${worksrcpath}/src/HttpRequest.cc
 
     # Remove the limit of max-connection-per-server
     # https://github.com/aria2/aria2/pull/1431/files

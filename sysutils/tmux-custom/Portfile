@@ -50,8 +50,9 @@ subport tmux-devel-custom {
                             port:automake \
                             port:libtool
     post-extract {
-        set reinplace_cmd [subst -nobackslashes -nocommands {s/AC_INIT\(\[tmux\], (next-[0-9]+\.[0-9]+)\)/AC_INIT([tmux], \1 (${version}))/g}]
-        reinplace -E $reinplace_cmd ${worksrcpath}/configure.ac
+        # expand variable in {} thru subst
+        set re_pattern [subst -nobackslashes -nocommands {s/AC_INIT\(\[tmux\], (next-[0-9]+\.[0-9]+)\)/AC_INIT([tmux], \1 (${version}))/g}]
+        reinplace -E $re_pattern ${worksrcpath}/configure.ac
     }
 }
 
@@ -99,7 +100,7 @@ variant sixel description "Support SIXEL graphics" {
 variant fps_60 description "Always force 60 fps" {
     post-patch {
         # 1_000_000/fps
-        reinplace {s|^#define TTY_BLOCK_INTERVAL .*$|#define TTY_BLOCK_INTERVAL 16667 /* 60 fps */|} ${worksrcpath}/tty.c
+        reinplace -E {s|^#define TTY_BLOCK_INTERVAL .*$|#define TTY_BLOCK_INTERVAL 16667 /* 60 fps */|} ${worksrcpath}/tty.c
     }
 }
 
