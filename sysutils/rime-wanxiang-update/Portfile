@@ -1,0 +1,57 @@
+# -*- coding: utf-8; mode: tcl; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*- vim:fenc=utf-8:ft=tcl:et:sw=4:ts=4:sts=4
+PortSystem          1.0
+PortGroup           python 1.0
+PortGroup           venv 1.0
+
+name                rime-wanxiang-update
+version             090104a
+categories          sysutils python
+platforms           darwin
+supported_archs     noarch
+license             MIT
+maintainers         {@laggardkernel} openmaintainer
+description         Updater script for wanxiang input method
+long_description    A Python script to update the Wanxiang Rime input method schema and dictionary data.
+homepage            https://github.com/rimeinn/rime-wanxiang-update-tools
+
+master_sites        https://github.com/rimeinn/rime-wanxiang-update-tools/archive/
+distfiles           ${version}.tar.gz
+checksum.skip       true
+
+livecheck.type      regexm
+livecheck.url       https://github.com/rimeinn/rime-wanxiang-update-tools/commits/main/Python-全平台版本/Python/rime-wanxiang-update-all.py
+livecheck.regex     {href="/rimeinn/rime-wanxiang-update-tools/tree/([a-z0-9]{7})[a-z0-9]+"}
+
+post-extract {
+    move {*}[glob ${workpath}/rime-wanxiang-update-tools-*] ${worksrcpath}
+}
+
+post-patch {
+    ui_msg "$UI_PREFIX Patch config file as ~/.config/${name}/settings.ini"
+    # expand variable in {} thru subst
+    set re_pattern [subst -nobackslashes -nocommands {s|self.config_path = .+$|self.config_path = os.path.join(os.path.expanduser("~"), ".config/${name}/settings.ini")|}]
+    reinplace -E $re_pattern ${worksrcpath}/Python-全平台版本/Python/rime-wanxiang-update-all.py
+}
+
+build.args "requests tqdm"
+
+post-destroot {
+    ui_msg "$UI_PREFIX Create script ${name}"
+    xinstall -d ${destroot}${prefix}/libexec/${name}/bin
+    set py_script ${destroot}${prefix}/libexec/${name}/bin/${name}
+
+    set fp [open ${worksrcpath}/Python-全平台版本/Python/rime-wanxiang-update-all.py r]
+    set rest_of_file [read $fp]
+    close $fp
+
+    set fp [open "$py_script" w 0755]
+    puts -nonewline $fp "#!${venv.prefix_dir}/bin/python${python.branch}\n"
+    puts -nonewline $fp $rest_of_file
+    flush $fp
+    close $fp
+
+    set doc_file ${worksrcpath}/Python-全平台版本/README.md
+    if {[file exists $doc_file]} {
+        copy $doc_file ${destroot}${prefix}/libexec/${name}/
+    }
+}
