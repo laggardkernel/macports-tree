@@ -8,15 +8,15 @@ name            tmux-custom
 # Availability.h
 legacysupport.newest_darwin_requires_legacy 8
 
-github.setup    tmux tmux 3.5a
+github.setup    tmux tmux 3.6
 if {${subport} eq ${name}} {
-    revision        1
+    revision        0
     conflicts       tmux-devel
 }
 subport tmux-devel-custom {
-    github.setup    tmux tmux 7be0613657215b5d712d2375c14e660709428925
-    version         20250522-[string range ${github.version} 0 6]
-    revision        1
+    github.setup    tmux tmux 3542bfa5b8f2a71bfe1f12dfae7f76d1a48257de
+    version         20251127-[string range ${github.version} 0 6]
+    revision        0
     conflicts       tmux
 }
 categories      sysutils
