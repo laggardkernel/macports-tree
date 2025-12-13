@@ -22,6 +22,12 @@ checksum.skip       yes
 extract             {}
 use_configure       no
 build               {}
+post-build {
+    xinstall -d -m 0755 ${worksrcpath}/completions
+    system -W ${worksrcpath} "${prefix}/bin/${orig_name} completion bash > completions/${orig_name}"
+    system -W ${worksrcpath} "${prefix}/bin/${orig_name} completion fish > completions/${orig_name}.fish"
+    system -W ${worksrcpath} "${prefix}/bin/${orig_name} completion zsh > completions/_${orig_name}"
+}
 # proc portdestroot::destroot_finish {args} {}  # CO(lk): skip checking if installed anything
 destroot            {}
 destroot.keepdirs   ${destroot}${prefix}/var/log/${orig_name}
@@ -39,12 +45,19 @@ post-destroot {
     ln -sf ${plist_file} ${destroot}/Library/LaunchDaemons/
 
     system "chown -R ${install.user}:wheel ${destroot}${prefix}/etc/LaunchDaemons"
-}
 
-post-activate {
-    if {![file exists ${prefix}/var/log/${name}]} {
-        xinstall -d ${prefix}/var/log/${name}
-    }
+    xinstall -d ${destroot}${prefix}/share/bash-completion/completions
+    xinstall -m 0644 \
+        ${worksrcpath}/completions/${orig_name} \
+        ${destroot}${prefix}/share/bash-completion/completions
+    xinstall -d ${destroot}${prefix}/share/fish/vendor_completions.d
+    xinstall -m 0644 \
+        ${worksrcpath}/completions/${orig_name}.fish \
+        ${destroot}${prefix}/share/fish/vendor_completions.d
+    xinstall -d ${destroot}${prefix}/share/zsh/site-functions
+    xinstall -m 0644 \
+        ${worksrcpath}/completions/_${orig_name} \
+        ${destroot}${prefix}/share/zsh/site-functions
 }
 
 # set create no to avoid generating launchd wrapper, but set type to launchd
