@@ -1,0 +1,60 @@
+# -*- coding: utf-8; mode: tcl; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*- vim:fenc=utf-8:ft=tcl:et:sw=4:ts=4:sts=4
+
+PortSystem          1.0
+
+name                tailscale-service
+version             0.1.0
+revision            0
+categories          net
+platforms           darwin
+maintainers         {@laggardkernel} openmaintainer
+license             MIT Nomirror
+
+description         Custom launchd file for Tailscale with log file enabled.
+homepage            https://tailscale.com
+
+depends_run         path:bin/tailscaled:tailscale
+
+set orig_name       tailscale
+archivefetch        {}
+fetch               {}
+checksum.skip       yes
+extract             {}
+use_configure       no
+build               {}
+# proc portdestroot::destroot_finish {args} {}  # CO(lk): skip checking if installed anything
+destroot            {}
+destroot.keepdirs   ${destroot}${prefix}/var/log/${orig_name}
+post-destroot {
+    # 'daemondo' is limited, use raw plist to pass env
+    xinstall -d ${destroot}${prefix}/etc/LaunchDaemons/org.macports.${name}/
+    xinstall -m 644 ${filespath}/org.macports.${name}.plist ${destroot}${prefix}/etc/LaunchDaemons/org.macports.${name}/
+
+    set plist_file ${prefix}/etc/LaunchDaemons/org.macports.${name}/org.macports.${name}.plist
+    reinplace s%@@PREFIX@@%${prefix}%g       ${destroot}${plist_file}
+    reinplace s%@@NAME@@%${name}%g           ${destroot}${plist_file}
+    reinplace s%@@ORIG_NAME@@%${orig_name}%g ${destroot}${plist_file}
+
+    xinstall -d -m 755 ${destroot}/Library/LaunchDaemons
+    ln -sf ${plist_file} ${destroot}/Library/LaunchDaemons/
+
+    system "chown -R ${install.user}:wheel ${destroot}${prefix}/etc/LaunchDaemons"
+}
+
+post-activate {
+    if {![file exists ${prefix}/var/log/${name}]} {
+        xinstall -d ${prefix}/var/log/${name}
+    }
+}
+
+# set create no to avoid generating launchd wrapper, but set type to launchd
+# to auto genearate startup note. When create no, set install yes doesn't link
+# plist to /Library/LaunchDaemons.
+startupitem.create      no
+startupitem.type        launchd
+
+notes "
+Command line options are written in
+
+  /Library/LaunchDaemons/org.macports.${name}.plist
+"

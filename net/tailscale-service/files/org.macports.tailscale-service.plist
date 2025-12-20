@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/TDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+    <dict>
+        <key>Label</key>
+        <string>org.macports.@@NAME@@</string>
+        <key>ProgramArguments</key>
+        <array>
+            <string>@@PREFIX@@/bin/tailscaled</string>
+            <string>--no-logs-no-support</string>
+            <string>--socks5-server</string>
+            <string>127.0.0.1:18100</string>
+            <string>--outbound-http-proxy-listen</string>
+            <string>127.0.0.1:18100</string>
+        </array>
+        <key>RunAtLoad</key>
+        <true/>
+        <key>KeepAlive</key>
+        <true/>
+        <key>WorkingDirectory</key>
+        <string>@@PREFIX@@/var/log/@@ORIG_NAME@@/</string>
+        <key>StandardOutPath</key>
+        <string>@@PREFIX@@/var/log/@@ORIG_NAME@@/tailscaled.log</string>
+        <key>StandardErrorPath</key>
+        <string>@@PREFIX@@/var/log/@@ORIG_NAME@@/tailscaled.log</string>
+    </dict>
+</plist>
