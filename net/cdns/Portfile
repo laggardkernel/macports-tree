@@ -1,0 +1,85 @@
+# -*- coding: utf-8; mode: tcl; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*- vim:fenc=utf-8:ft=tcl:et:sw=4:ts=4:sts=4
+
+PortSystem          1.0
+PortGroup           github 1.0
+PortGroup           cmake 1.0
+
+github.setup        semigodking cdns 1.1 release-
+github.tarball_from archive
+revision            0
+categories          net
+maintainers         {@laggardkernel} openmaintainer
+license             Apache-2 Nomirror
+description         Cure your poinsoned DNS with EDNS option detection
+long_description    {*}${description}
+
+checksum.skip       yes
+
+depends_build-append    port:cmake
+depends_lib-append      port:argp-standalone \
+                        port:libevent
+
+post-patch {
+    #reinplace {s|tdestroy(ipv4_blacklist_root|// tdestroy(ipv4_blacklist_root|} ${worksrcpath}/blacklist.h
+    reinplace -E {s|(tdestroy\(ipv4_blacklist_root, _blacklist_freenode\);)|// $1|} ${worksrcpath}/blacklist.c
+    # https://stackoverflow.com/q/20813028/5101148
+    reinplace {s|#include <endian.h>|#include <machine/endian.h>|} ${worksrcpath}/dns.h
+}
+
+configure.args-append   -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+                        -DCMAKE_EXE_LINKER_FLAGS="-largp"
+
+post-destroot {
+    reinplace {s/"daemon": true/"daemon": false/} \
+        ${worksrcpath}/config.json.example
+    reinplace {s/"log": "syslog:daemon"/"log": "stderr"/} \
+        ${worksrcpath}/config.json.example
+    reinplace {s/"ip_port": "203.80.96.10"/"ip_port": "8.8.4.4:53"/} \
+        ${worksrcpath}/config.json.example
+
+    # Install example config, modified for macOS defaults
+    set exampledir ${destroot}${prefix}/share/examples/${name}
+    set docdir ${destroot}${prefix}/share/doc/${name}
+    xinstall -m 755 -d ${exampledir}
+    xinstall -m 755 -d ${docdir}
+    file copy ${worksrcpath}/config.json.example ${exampledir}/config.json
+    xinstall -m 644 ${worksrcpath}/README.md ${docdir}/README.md
+
+    # Prefer raw plist over 'daemondo'
+    set launchdir ${prefix}/etc/LaunchDaemons/org.macports.${name}
+    set launchfile ${launchdir}/org.macports.${name}.plist
+    xinstall -m 755 -d ${destroot}${launchdir}/
+    xinstall -m 644 ${filespath}/org.macports.${name}.plist ${destroot}${launchdir}/
+    reinplace s%@@PREFIX@@%${prefix}%g ${destroot}${launchfile}
+    reinplace s%@@NAME@@%${name}%g ${destroot}${launchfile}
+
+    xinstall -d -m 755 ${destroot}/Library/LaunchDaemons
+    ln -sf ${launchfile} ${destroot}/Library/LaunchDaemons/
+    system "chown -R ${install.user}:wheel ${destroot}${prefix}/etc/LaunchDaemons"
+}
+
+post-activate {
+    set confdir ${prefix}/etc/${name}
+    if {![file exists ${confdir}]} {
+        xinstall -m 755 -d ${confdir}
+    }
+    if {![file exists ${confdir}/config.json]} {
+        file copy ${prefix}/share/examples/${name}/config.json ${confdir}/config.json
+    }
+    if {![file exists ${prefix}/var/log/${name}]} {
+        xinstall -d ${prefix}/var/log/${name}
+    }
+}
+
+startupitem.create      no
+startupitem.type        launchd
+
+notes {
+    It's not recommended to run cdns alone. A forwarding DNS server \
+    with cache support, like dnsmasq or unbound, should be put before it.
+
+    cdns runs on localhost (127.0.0.1), port 1053 by default. \
+    To change these settings, edit the config file:
+
+      ${prefix}/etc/cdns/config.json
+}
