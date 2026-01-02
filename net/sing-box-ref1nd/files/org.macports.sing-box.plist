@@ -4,6 +4,11 @@
     <dict>
         <key>Label</key>
         <string>org.macports.@@NAME@@</string>
+        <key>EnvironmentVariables</key>
+        <dict>
+            <key>ENABLE_DEPRECATED_MISSING_DOMAIN_RESOLVER</key>
+            <string>true</string>
+        </dict>
         <key>ProgramArguments</key>
         <array>
             <string>@@PREFIX@@/bin/@@ORIG_NAME@@</string>
