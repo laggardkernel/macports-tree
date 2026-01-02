@@ -1,0 +1,90 @@
+# -*- coding: utf-8; mode: tcl; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*- vim:fenc=utf-8:ft=tcl:et:sw=4:ts=4:sts=4
+
+PortSystem          1.0
+PortGroup           golang 1.0
+
+name                sing-box-ref1nd
+go.setup            github.com/reF1nd/sing-box 1.13.0-alpha.35-reF1nd v
+categories          net
+maintainers         {@laggardkernel} openmaintainer
+license             MIT Nomirror
+
+description         Universal proxy platform
+long_description    ${description}
+homepage            https://github.com/reF1nd/sing-box/tree/reF1nd-dev
+checksum.skip       yes
+
+set orig_name       sing-box
+go.offline_build    no
+# https://github.com/reF1nd/sing-box/blame/reF1nd-dev/.github/workflows/build.yml
+set build_tags {
+    with_gvisor
+    with_quic
+    with_dhcp
+    with_wireguard
+    with_utls
+    with_acme
+    with_clash_api
+    with_tailscale
+    with_ccm
+    with_ocm
+    badlinkname
+    tfogo_checklinkname0
+    with_naive_outbound
+}
+build.args          -v -trimpath \
+                    -tags "[join ${build_tags} ,]" \
+                    -ldflags '-s -buildid= -X github.com/reF1nd/sing-box/constant.Version=${go.version} -checklinkname=0' \
+                    ./cmd/sing-box
+
+destroot {
+    xinstall -m 0755 ${worksrcpath}/${orig_name} ${destroot}${prefix}/bin/
+    xinstall -d ${destroot}${prefix}/etc/${orig_name}
+    xinstall -m 640 ${worksrcpath}/release/config/config.json ${destroot}${prefix}/etc/${orig_name}/config.json.example
+
+    xinstall -d ${destroot}${prefix}/share/bash-completion/completions
+    system -W ${destroot} \
+        ".${prefix}/bin/${orig_name} completion bash > \
+         .${prefix}/share/bash-completion/completions/${orig_name}"
+
+    xinstall -d ${destroot}${prefix}/share/fish/vendor_completions.d
+    system -W ${destroot} \
+        ".${prefix}/bin/${orig_name} completion fish > \
+         .${prefix}/share/fish/vendor_completions.d/${orig_name}.fish"
+
+    xinstall -d ${destroot}${prefix}/share/zsh/site-functions
+    system -W ${destroot} \
+        ".${prefix}/bin/${orig_name} completion zsh > \
+         .${prefix}/share/zsh/site-functions/_${orig_name}"
+}
+
+post-destroot {
+    # 'daemondo' is limited, use raw plist to pass env
+    xinstall -d ${destroot}${prefix}/etc/LaunchDaemons/org.macports.${name}/
+    xinstall -m 644 ${filespath}/org.macports.${name}.plist ${destroot}${prefix}/etc/LaunchDaemons/org.macports.${name}/
+
+    set plist_file ${prefix}/etc/LaunchDaemons/org.macports.${name}/org.macports.${name}.plist
+    reinplace s%@@PREFIX@@%${prefix}%g       ${destroot}${plist_file}
+    reinplace s%@@ORIG_NAME@@%${orig_name}%g ${destroot}${plist_file}
+    reinplace s%@@NAME@@%${name}%g           ${destroot}${plist_file}
+
+    xinstall -d -m 755 ${destroot}/Library/LaunchDaemons
+    ln -sf ${plist_file} ${destroot}/Library/LaunchDaemons/
+    system "chown -R ${install.user}:wheel ${destroot}${prefix}/etc/LaunchDaemons"
+}
+
+post-activate {
+    if {![file exists ${prefix}/etc/${orig_name}/config.json]} {
+        file copy ${prefix}/etc/${orig_name}/config.json.example ${prefix}/etc/${orig_name}/config.json
+    }
+    if {![file exists ${prefix}/var/lib/${orig_name}]} {
+        xinstall -d ${prefix}/var/lib/${orig_name}
+    }
+}
+
+startupitem.create      no
+startupitem.type        launchd
+
+notes "
+    Document for reF1nd version. https://sing-boxr.dustinwin.us.kg/
+"
