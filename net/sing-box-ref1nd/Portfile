@@ -48,7 +48,7 @@ set build_tags {
 }
 build.args          -v -trimpath \
                     -tags "[join ${build_tags} ,]" \
-                    -ldflags '-s -buildid= -X github.com/reF1nd/sing-box/constant.Version=${go.version} -checklinkname=0' \
+                    -ldflags '-s -buildid= -X github.com/sagernet/sing-box/constant.Version=${version} -checklinkname=0' \
                     ./cmd/sing-box
 
 destroot {
@@ -74,13 +74,14 @@ destroot {
 
 post-destroot {
     # 'daemondo' is limited, use raw plist to pass env
-    xinstall -d ${destroot}${prefix}/etc/LaunchDaemons/org.macports.${name}/
-    xinstall -m 644 ${filespath}/org.macports.${name}.plist ${destroot}${prefix}/etc/LaunchDaemons/org.macports.${name}/
+    xinstall -d ${destroot}${prefix}/etc/LaunchDaemons/org.macports.${subport}/
+    xinstall -m 644 ${filespath}/org.macports.${orig_name}.plist \
+        ${destroot}${prefix}/etc/LaunchDaemons/org.macports.${subport}/org.macports.${subport}.plist
 
-    set plist_file ${prefix}/etc/LaunchDaemons/org.macports.${name}/org.macports.${name}.plist
+    set plist_file ${prefix}/etc/LaunchDaemons/org.macports.${subport}/org.macports.${subport}.plist
     reinplace s%@@PREFIX@@%${prefix}%g       ${destroot}${plist_file}
     reinplace s%@@ORIG_NAME@@%${orig_name}%g ${destroot}${plist_file}
-    reinplace s%@@NAME@@%${name}%g           ${destroot}${plist_file}
+    reinplace s%@@NAME@@%${subport}%g        ${destroot}${plist_file}
 
     xinstall -d -m 755 ${destroot}/Library/LaunchDaemons
     ln -sf ${plist_file} ${destroot}/Library/LaunchDaemons/
