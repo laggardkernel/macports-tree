@@ -4,7 +4,21 @@ PortSystem          1.0
 PortGroup           golang 1.0
 
 name                sing-box-ref1nd
-go.setup            github.com/reF1nd/sing-box 1.13.0-alpha.35-reF1nd v
+if {${subport} eq ${name}} {
+    go.setup        github.com/reF1nd/sing-box 1.12.14-reF1nd v
+    revision        0
+    conflicts       sing-box-ref1nd-devel
+
+    livecheck.type  regex
+    livecheck.regex {refs/tags/v(\d+(\.\d+)*-reF1nd(\.\d+)?)\.tar\.gz}
+}
+subport sing-box-ref1nd-devel {
+    go.setup        github.com/reF1nd/sing-box 1.13.0-alpha.35-reF1nd v
+    revision        0
+    conflicts       sing-box-ref1nd
+    livecheck.type  regex
+    livecheck.regex {refs/tags/v(\d+(\.\d+){1,}-[^"]+-reF1nd(\.\d+)?)\.tar\.gz}
+}
 categories          net
 maintainers         {@laggardkernel} openmaintainer
 license             MIT Nomirror
