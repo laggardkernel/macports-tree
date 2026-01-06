@@ -48,9 +48,11 @@ port::register_callback venv::add_port_actions
 proc venv_get_defaults {var} {
     global name python.bin \
         venv.workpath_dir venv.prefix_dir venv.pkg_path venv.pkg_extra
+    # TODO: macports can't destroot '𝜋thon', the easter egg command, properly
     switch -- $var {
         build_cmd {
             return "${python.bin} -m venv ${venv.workpath_dir} \
+            && find ${venv.workpath_dir}/bin -maxdepth 1 -name '?thon' -type l -delete \
             && ${venv.workpath_dir}/bin/pip install"
         }
         build_args {
