@@ -5,7 +5,7 @@ PortGroup           golang 1.0
 
 name                sing-box-ref1nd
 if {${subport} eq ${name}} {
-    go.setup        github.com/reF1nd/sing-box 1.12.15-reF1nd v
+    go.setup        github.com/reF1nd/sing-box 1.12.16-reF1nd v
     revision        0
     conflicts       sing-box-ref1nd-devel
 
@@ -13,7 +13,7 @@ if {${subport} eq ${name}} {
     livecheck.regex {refs/tags/v(\d+(\.\d+)*-reF1nd(\.\d+)?)\.tar\.gz}
 }
 subport sing-box-ref1nd-devel {
-    go.setup        github.com/reF1nd/sing-box 1.13.0-beta.4-reF1nd v
+    go.setup        github.com/reF1nd/sing-box 1.13.0-beta.5-reF1nd v
     revision        0
     conflicts       sing-box-ref1nd
     livecheck.type  regex
@@ -28,9 +28,19 @@ long_description    ${description}
 homepage            https://github.com/reF1nd/sing-box/tree/reF1nd-dev
 checksum.skip       yes
 
+platform darwin {
+    if {${os.major} < 21} {
+        known_fail yes
+        pre-fetch {
+            ui_error "${name} @${version} requires macOS 12 or newer."
+            return -code error "incompatible macOS version"
+        }
+    }
+}
+
 set orig_name       sing-box
 go.offline_build    no
-# https://github.com/reF1nd/sing-box/blob/reF1nd-dev/.github/workflows/build.yml
+# https://github.com/SagerNet/sing-box/blob/dev-next/.github/workflows/build.yml
 set build_tags {
     with_gvisor
     with_quic
@@ -40,10 +50,12 @@ set build_tags {
     with_acme
     with_clash_api
     with_tailscale
+    # dev
     with_ccm
     with_ocm
     badlinkname
     tfogo_checklinkname0
+    # macos >= 12
     with_naive_outbound
 }
 build.args          -v -trimpath \
