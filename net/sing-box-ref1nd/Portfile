@@ -5,7 +5,7 @@ PortGroup           golang 1.0
 
 name                sing-box-ref1nd
 if {${subport} eq ${name}} {
-    go.setup        github.com/reF1nd/sing-box 1.12.19-reF1nd v
+    go.setup        github.com/reF1nd/sing-box 1.12.20-reF1nd v
     revision        0
     conflicts       sing-box-ref1nd-devel
 
@@ -13,7 +13,7 @@ if {${subport} eq ${name}} {
     livecheck.regex {refs/tags/v(\d+(\.\d+)*-reF1nd(\.\d+)?)\.tar\.gz}
 }
 subport sing-box-ref1nd-devel {
-    go.setup        github.com/reF1nd/sing-box 1.13.0-rc.1-reF1nd v
+    go.setup        github.com/reF1nd/sing-box 1.13.0-rc.2-reF1nd v
     revision        0
     conflicts       sing-box-ref1nd
     livecheck.type  regex
@@ -41,6 +41,7 @@ platform darwin {
 set orig_name       sing-box
 go.offline_build    no
 # https://github.com/SagerNet/sing-box/blob/dev-next/.github/workflows/build.yml
+# 20260205
 set build_tags {
     with_gvisor
     with_quic
@@ -60,7 +61,7 @@ set build_tags {
 }
 build.args          -v -trimpath \
                     -tags "[join ${build_tags} ,]" \
-                    -ldflags '-s -buildid= -X github.com/sagernet/sing-box/constant.Version=${version} -checklinkname=0' \
+                    -ldflags '-s -buildid= -X github.com/sagernet/sing-box/constant.Version=${version} -X 'internal/godebug.defaultGODEBUG=multipathtcp=0' -checklinkname=0' \
                     ./cmd/sing-box
 
 destroot {
