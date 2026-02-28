@@ -5,7 +5,7 @@ PortGroup           golang 1.0
 
 name                sing-box-ref1nd
 if {${subport} eq ${name}} {
-    go.setup        github.com/reF1nd/sing-box 1.12.22-reF1nd v
+    go.setup        github.com/reF1nd/sing-box 1.13.0-reF1nd v
     revision        0
     conflicts       sing-box-ref1nd-devel
 
@@ -42,6 +42,7 @@ set orig_name       sing-box
 go.offline_build    no
 # https://github.com/SagerNet/sing-box/blob/dev-next/.github/workflows/build.yml
 # 20260205
+# naive outbound requires macos >= 12
 set build_tags {
     with_gvisor
     with_quic
@@ -51,12 +52,10 @@ set build_tags {
     with_acme
     with_clash_api
     with_tailscale
-    # dev
     with_ccm
     with_ocm
     badlinkname
     tfogo_checklinkname0
-    # macos >= 12
     with_naive_outbound
 }
 build.args          -v -trimpath \
