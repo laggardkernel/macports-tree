@@ -1,0 +1,96 @@
+# -*- coding: utf-8; mode: tcl; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*- vim:fenc=utf-8:ft=tcl:et:sw=4:ts=4:sts=4
+
+PortSystem          1.0
+PortGroup           golang 1.0
+
+name                caddy-custom
+go.setup            github.com/caddyserver/caddy 2.11.2 v
+revision            0
+categories          www
+license             Apache-2 Nomirror
+maintainers         {@laggardkernel} openmaintainer
+
+description         Powerful, enterprise-ready, open source web server with automatic HTTPS
+long_description    ${description}
+homepage            https://caddyserver.com/
+
+set orig_name       caddy
+set xcaddy_version  0.4.5
+set xcaddy_distfile v${xcaddy_version}${extract.suffix}
+set main_distfile   ${distfiles}
+
+master_sites-append https://github.com/caddyserver/xcaddy/archive/refs/tags/:xcaddy
+distfiles-append    ${xcaddy_distfile}:xcaddy
+
+checksum.skip       yes
+
+# Re-enable module fetching from GOPROXY during build.
+go.offline_build    no
+use_configure       no
+
+build {
+    system -W ${workpath}/xcaddy-${xcaddy_version} \
+        "${prefix}/bin/go run ./cmd/xcaddy/main.go build v${version} --output ${worksrcpath}/${orig_name}"
+}
+
+destroot {
+    xinstall -m 0755 ${worksrcpath}/${orig_name} ${destroot}${prefix}/bin/
+
+    xinstall -d ${destroot}${prefix}/share/bash-completion/completions
+    system -W ${destroot} \
+        ".${prefix}/bin/${orig_name} completion bash > .${prefix}/share/bash-completion/completions/${orig_name}"
+
+    xinstall -d ${destroot}${prefix}/share/zsh/site-functions
+    system -W ${destroot} \
+        ".${prefix}/bin/${orig_name} completion zsh > .${prefix}/share/zsh/site-functions/_${orig_name}"
+
+    xinstall -d ${destroot}${prefix}/share/fish/vendor_completions.d
+    system -W ${destroot} \
+        ".${prefix}/bin/${orig_name} completion fish > .${prefix}/share/fish/vendor_completions.d/${orig_name}.fish"
+
+    xinstall -d ${destroot}${prefix}/share/man/man8
+    system -W ${destroot} \
+        ".${prefix}/bin/${orig_name} manpage --directory .${prefix}/share/man/man8"
+}
+
+post-destroot {
+    # Prefer raw plist over 'daemondo' so environment variables are explicit.
+    set launchdir ${prefix}/etc/LaunchDaemons/org.macports.${name}
+    set launchfile ${launchdir}/org.macports.${name}.plist
+    xinstall -m 755 -d ${destroot}${launchdir}/
+    xinstall -m 644 ${filespath}/org.macports.${name}.plist ${destroot}${launchfile}
+    reinplace s%@@PREFIX@@%${prefix}%g ${destroot}${launchfile}
+    reinplace s%@@ORIG_NAME@@%${orig_name}%g ${destroot}${launchfile}
+    reinplace s%@@NAME@@%${name}%g ${destroot}${launchfile}
+
+    xinstall -d -m 755 ${destroot}/Library/LaunchDaemons
+    ln -sf ${launchfile} ${destroot}/Library/LaunchDaemons/
+    system "chown -R ${install.user}:wheel ${destroot}${prefix}/etc/LaunchDaemons"
+}
+
+post-activate {
+    if {![file exists ${prefix}/etc/${orig_name}]} {
+        xinstall -d ${prefix}/etc/${orig_name}
+    }
+    if {![file exists ${prefix}/var/lib/${orig_name}]} {
+        xinstall -d ${prefix}/var/lib/${orig_name}
+    }
+}
+
+startupitem.create      no
+startupitem.type        launchd
+
+notes "
+When running the provided service, caddy's data dir will be set as
+    ${prefix}/var/lib/${orig_name}
+instead of the default location found at:
+    https://caddyserver.com/docs/conventions#data-directory
+
+The default config file is:
+    ${prefix}/etc/${orig_name}/Caddyfile
+
+Launchd plist is installed to:
+    /Library/LaunchDaemons/org.macports.${name}.plist
+"
+
+github.livecheck.regex  {([0-9.]+)}
