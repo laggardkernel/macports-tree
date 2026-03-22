@@ -28,10 +28,10 @@ checksum.skip       yes
 go.offline_build    no
 use_configure       no
 
-build {
-    system -W ${workpath}/xcaddy-${xcaddy_version} \
-        "${prefix}/bin/go run ./cmd/xcaddy/main.go build v${version} --output ${worksrcpath}/${orig_name}"
-}
+build.dir           ${workpath}/xcaddy-${xcaddy_version}
+build.cmd           ${go.bin} run ./cmd/xcaddy/main.go build
+build.args          v${version} --output ${worksrcpath}/${orig_name} \
+                    --with github.com/mholt/caddy-l4
 
 destroot {
     xinstall -m 0755 ${worksrcpath}/${orig_name} ${destroot}${prefix}/bin/
