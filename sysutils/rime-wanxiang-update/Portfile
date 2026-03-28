@@ -4,7 +4,7 @@ PortGroup           python 1.0
 PortGroup           venv 1.0
 
 name                rime-wanxiang-update
-version             7aa31d4
+version             b7551e6
 categories          sysutils python
 platforms           darwin
 supported_archs     noarch
@@ -29,7 +29,8 @@ post-extract {
 post-patch {
     ui_msg "$UI_PREFIX Patch config file as ~/.config/${name}/settings.ini"
     # expand variable in {} thru subst
-    set re_pattern [subst -nobackslashes -nocommands {s|self.config_path = .+$|self.config_path = os.path.join(os.path.expanduser("~"), ".config/${name}/settings.ini")|}]
+    # switched to pathlib since 20260311 6edcd7c
+    set re_pattern [subst -nobackslashes -nocommands {s|self.config_path = .+$|self.config_path = Path("~").expanduser() / ".config/${name}/settings.ini"|}]
     reinplace -E $re_pattern ${worksrcpath}/Python-全平台版本/Python/rime-wanxiang-update-all.py
 }
 
