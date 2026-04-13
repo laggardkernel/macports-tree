@@ -5,7 +5,7 @@ PortGroup           golang 1.0
 
 name                sing-box-ref1nd
 if {${subport} eq ${name}} {
-    go.setup        github.com/reF1nd/sing-box 1.13.5-reF1nd v
+    go.setup        github.com/reF1nd/sing-box 1.13.7-reF1nd v
     revision        0
     conflicts       sing-box-ref1nd-devel
 
@@ -13,7 +13,7 @@ if {${subport} eq ${name}} {
     livecheck.regex {refs/tags/v(\d+(\.\d+)*-reF1nd(\.\d+)?)\.tar\.gz}
 }
 subport sing-box-ref1nd-devel {
-    go.setup        github.com/reF1nd/sing-box 1.14.0-alpha.8-reF1nd v
+    go.setup        github.com/reF1nd/sing-box 1.14.0-alpha.11-reF1nd v
     revision        0
     conflicts       sing-box-ref1nd
     livecheck.type  regex
