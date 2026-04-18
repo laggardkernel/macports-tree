@@ -5,7 +5,7 @@ PortGroup           golang 1.0
 
 name                caddy-custom
 go.setup            github.com/caddyserver/caddy 2.11.2 v
-revision            0
+revision            1
 categories          www
 license             Apache-2 Nomirror
 maintainers         {@laggardkernel} openmaintainer
@@ -21,8 +21,15 @@ set main_distfile   ${distfiles}
 
 master_sites-append https://github.com/caddyserver/xcaddy/archive/refs/tags/:xcaddy
 distfiles-append    ${xcaddy_distfile}:xcaddy
-
 checksum.skip       yes
+
+default_variants-append +layer4 +webdav
+variant layer4 description {Enable Layer 4 (TCP/UDP)} {
+    build.args-append --with github.com/mholt/caddy-l4
+}
+variant webdav description {Enable WebDAV handler} {
+    build.args-append --with github.com/mholt/caddy-webdav
+}
 
 # Re-enable module fetching from GOPROXY during build.
 go.offline_build    no
@@ -30,8 +37,7 @@ use_configure       no
 
 build.dir           ${workpath}/xcaddy-${xcaddy_version}
 build.cmd           ${go.bin} run ./cmd/xcaddy/main.go build
-build.args          v${version} --output ${worksrcpath}/${orig_name} \
-                    --with github.com/mholt/caddy-l4
+build.args          v${version} --output ${worksrcpath}/${orig_name}
 
 destroot {
     xinstall -m 0755 ${worksrcpath}/${orig_name} ${destroot}${prefix}/bin/
