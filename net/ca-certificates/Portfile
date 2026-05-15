@@ -3,7 +3,7 @@
 PortSystem          1.0
 
 name                ca-certificates
-version             2026-03-19
+version             2026-05-14
 revision            0
 
 categories          net
