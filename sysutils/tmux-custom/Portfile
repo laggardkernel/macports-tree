@@ -8,7 +8,7 @@ name            tmux-custom
 # Availability.h
 legacysupport.newest_darwin_requires_legacy 8
 
-github.setup    tmux tmux 3.6b
+github.setup    tmux tmux 3.7
 if {${subport} eq ${name}} {
     revision        0
     conflicts       tmux-devel
