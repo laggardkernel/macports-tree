@@ -11,10 +11,10 @@ namespace eval portfetch::mirror_sites {}
 set portfetch::mirror_sites::sites(macports_archives) {}
 
 options archive_sites
-set portfetch::mirror_sites::no_archive_pkgs [list eza]
+set portfetch::mirror_sites::archive_allowlist [list eza]
 
 if {[lsearch -exact \
-        $portfetch::mirror_sites::no_archive_pkgs \
+        $portfetch::mirror_sites::archive_allowlist \
         $::PortInfo(name)] == -1} {
     ui_info "--->  Skip fetching archive according to archive_sites.tcl"
     default archive_sites {}
