@@ -41,7 +41,8 @@ platform darwin {
 set orig_name       sing-box
 go.offline_build    no
 # https://github.com/SagerNet/sing-box/blob/dev-next/.github/workflows/build.yml
-# 20260205
+# https://github.com/SagerNet/sing-box/blob/testing/release/DEFAULT_BUILD_TAGS
+# 20260702
 # naive outbound requires macos >= 12
 set build_tags {
     with_gvisor
@@ -54,13 +55,15 @@ set build_tags {
     with_tailscale
     with_ccm
     with_ocm
+    with_cloudflared
     with_naive_outbound
+    with_usbip
     badlinkname
     tfogo_checklinkname0
 }
 build.args          -v -trimpath \
                     -tags "[join ${build_tags} ,]" \
-                    -ldflags '-s -buildid= -X github.com/sagernet/sing-box/constant.Version=${version} -X 'internal/godebug.defaultGODEBUG=multipathtcp=0' -checklinkname=0' \
+                    -ldflags '-s -buildid= -X github.com/sagernet/sing-box/constant.Version=${version} -X internal/godebug.defaultGODEBUG=multipathtcp=0 -checklinkname=0' \
                     ./cmd/sing-box
 
 destroot {
