@@ -11,10 +11,13 @@ if {${subport} eq ${name}} {
 
     livecheck.type  regex
     livecheck.regex {refs/tags/v(\d+(\.\d+)*-reF1nd(\.\d+)?)\.tar\.gz}
+
+    # Required for 1.13.x stable; not needed from 1.14.0-alpha.48 onward.
+    patchfiles      patch-protocol-dns-handle.diff
 }
 subport sing-box-ref1nd-devel {
-    go.setup        github.com/reF1nd/sing-box 1.14.0-alpha.35-reF1nd.1 v
-    revision        1
+    go.setup        github.com/reF1nd/sing-box 1.14.0-alpha.48-reF1nd v
+    revision        0
     conflicts       sing-box-ref1nd
     livecheck.type  regex
     livecheck.regex {refs/tags/v(\d+(\.\d+){1,}-[^"]+-reF1nd(\.\d+)?)\.tar\.gz}
@@ -27,8 +30,6 @@ description         Universal proxy platform
 long_description    ${description}
 homepage            https://github.com/reF1nd/sing-box/tree/reF1nd-dev
 checksum.skip       yes
-
-patchfiles          patch-protocol-dns-handle.diff
 
 platform darwin {
     if {${os.major} < 21} {
