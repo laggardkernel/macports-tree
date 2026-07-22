@@ -1,0 +1,143 @@
+# -*- coding: utf-8; mode: tcl; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*- vim:fenc=utf-8:ft=tcl:et:sw=4:ts=4:sts=4
+
+PortSystem          1.0
+PortGroup           golang 1.0
+
+go.setup            github.com/chenyme/grok2api 3.0.7 v
+revision            0
+
+categories          devel www
+license             MIT Nomirror
+maintainers         {@laggardkernel} openmaintainer
+installs_libs       no
+
+description         Multi-account API gateway for Grok Build, Grok Web, and Grok Console
+long_description    Grok2API is a Go-based Grok API gateway with a built-in React \
+                    admin console. It organizes Grok Build OAuth, Grok Web SSO, and \
+                    Grok Console SSO credentials into independent account pools, \
+                    exposes OpenAI- and Anthropic-style APIs, and provides one place \
+                    to manage model routes, client keys, quotas, media, audits, and \
+                    egress proxies.
+homepage            https://github.com/chenyme/grok2api
+
+checksum.skip       yes
+
+# Frontend: React/Vite via pnpm (Node 22 pulled in by pnpm port).
+# Do not use Corepack; MacPorts node ports do not expose a usable corepack wrapper.
+depends_build-append \
+                    path:bin/pnpm:pnpm
+
+# Monorepo: Go module lives under backend/
+build.dir           ${worksrcpath}/backend
+go.offline_build    no
+build.env-append    CGO_ENABLED=0
+# Docker/CI: go build -buildvcs=false -trimpath -ldflags="-s -w" ./cmd/grok2api
+# Inject version via buildinfo.Version (see backend/internal/buildinfo/version.go)
+build.args          -buildvcs=false \
+                    -trimpath \
+                    -ldflags="-s -w -X github.com/chenyme/grok2api/backend/internal/buildinfo.Version=v${version}" \
+                    -o ${name} \
+                    ./cmd/grok2api
+
+# Build SPA first; Go serves frontend/dist from disk (not go:embed).
+pre-build {
+    ui_info "Building grok2api frontend (pnpm)"
+    system -W ${worksrcpath}/frontend "${prefix}/bin/pnpm install --frozen-lockfile"
+    system -W ${worksrcpath}/frontend "${prefix}/bin/pnpm build"
+}
+
+destroot {
+    # Binary produced in build.dir (backend/)
+    xinstall -m 0755 ${worksrcpath}/backend/${name} ${destroot}${prefix}/bin/
+
+    # Frontend SPA static assets
+    xinstall -d ${destroot}${prefix}/share/${name}/frontend
+    copy ${worksrcpath}/frontend/dist ${destroot}${prefix}/share/${name}/frontend/dist
+
+    # VERSION file (fallback for buildinfo.CurrentVersion)
+    xinstall -m 0644 ${worksrcpath}/VERSION ${destroot}${prefix}/share/${name}/VERSION
+
+    # Config sample with MacPorts paths
+    xinstall -d ${destroot}${prefix}/etc/${name}
+    xinstall -m 0644 ${worksrcpath}/config.example.yaml \
+        ${destroot}${prefix}/etc/${name}/config.yaml.example
+
+    reinplace "s|staticPath: \"./frontend/dist\"|staticPath: \"${prefix}/share/${name}/frontend/dist\"|" \
+        ${destroot}${prefix}/etc/${name}/config.yaml.example
+    reinplace "s|path: \"./data/backend.db\"|path: \"${prefix}/var/lib/${name}/data/backend.db\"|" \
+        ${destroot}${prefix}/etc/${name}/config.yaml.example
+    reinplace "s|path: \"./data/media\"|path: \"${prefix}/var/lib/${name}/data/media\"|" \
+        ${destroot}${prefix}/etc/${name}/config.yaml.example
+
+    # Docs
+    xinstall -d ${destroot}${prefix}/share/doc/${name}
+    foreach f {README.md README.zh-CN.md LICENSE} {
+        if {[file exists ${worksrcpath}/${f}]} {
+            xinstall -m 0644 ${worksrcpath}/${f} ${destroot}${prefix}/share/doc/${name}/
+        }
+    }
+}
+
+post-destroot {
+    # Raw plist (daemondo cannot pass all args cleanly)
+    set launchdir ${prefix}/etc/LaunchDaemons/org.macports.${name}
+    set launchfile ${launchdir}/org.macports.${name}.plist
+    xinstall -d ${destroot}${launchdir}
+    xinstall -m 644 ${filespath}/org.macports.${name}.plist ${destroot}${launchfile}
+
+    reinplace s%@@PREFIX@@%${prefix}%g ${destroot}${launchfile}
+    reinplace s%@@NAME@@%${name}%g     ${destroot}${launchfile}
+
+    xinstall -d -m 755 ${destroot}/Library/LaunchDaemons
+    ln -sf ${launchfile} ${destroot}/Library/LaunchDaemons/
+    system "chown -R ${install.user}:wheel ${destroot}${prefix}/etc/LaunchDaemons"
+}
+
+post-activate {
+    if {![file exists ${prefix}/etc/${name}/config.yaml]} {
+        file copy ${prefix}/etc/${name}/config.yaml.example \
+            ${prefix}/etc/${name}/config.yaml
+    }
+    if {![file exists ${prefix}/var/lib/${name}/data]} {
+        xinstall -d ${prefix}/var/lib/${name}/data/media
+    }
+    if {![file exists ${prefix}/var/log/${name}]} {
+        xinstall -d ${prefix}/var/log/${name}
+    }
+}
+
+# Generate startup notes; install raw plist ourselves.
+startupitem.create      no
+startupitem.type        launchd
+
+notes "
+https://github.com/chenyme/grok2api
+
+Before first start, edit secrets and bootstrap admin password in:
+
+    ${prefix}/etc/${name}/config.yaml
+
+Generate values with:
+
+    openssl rand -hex 32
+    openssl rand -base64 32
+
+Do not rotate credentialEncryptionKey after accounts are stored; existing
+credentials become unreadable.
+
+Default listen address is 127.0.0.1:8000 (admin console and APIs).
+Health check: GET /healthz
+
+Service (launchd) plist:
+
+    /Library/LaunchDaemons/org.macports.${name}.plist
+
+    sudo port load ${name}
+    sudo port unload ${name}
+
+Data directory: ${prefix}/var/lib/${name}
+Log file:       ${prefix}/var/log/${name}/${name}.log
+Frontend SPA:   ${prefix}/share/${name}/frontend/dist
+"
+
+github.livecheck.regex  {([0-9.]+)}
