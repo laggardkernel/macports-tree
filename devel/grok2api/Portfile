@@ -3,7 +3,7 @@
 PortSystem          1.0
 PortGroup           golang 1.0
 
-go.setup            github.com/chenyme/grok2api 3.0.7 v
+go.setup            github.com/chenyme/grok2api 3.0.8 v
 revision            0
 
 categories          devel www
@@ -101,9 +101,6 @@ post-activate {
     if {![file exists ${prefix}/var/lib/${name}/data]} {
         xinstall -d ${prefix}/var/lib/${name}/data/media
     }
-    if {![file exists ${prefix}/var/log/${name}]} {
-        xinstall -d ${prefix}/var/log/${name}
-    }
 }
 
 # Generate startup notes; install raw plist ourselves.
@@ -136,7 +133,6 @@ Service (launchd) plist:
     sudo port unload ${name}
 
 Data directory: ${prefix}/var/lib/${name}
-Log file:       ${prefix}/var/log/${name}/${name}.log
 Frontend SPA:   ${prefix}/share/${name}/frontend/dist
 "
 

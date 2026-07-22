@@ -15,9 +15,5 @@
         <true/>
         <key>WorkingDirectory</key>
         <string>@@PREFIX@@/var/lib/@@NAME@@</string>
-        <key>StandardOutPath</key>
-        <string>@@PREFIX@@/var/log/@@NAME@@/@@NAME@@.log</string>
-        <key>StandardErrorPath</key>
-        <string>@@PREFIX@@/var/log/@@NAME@@/@@NAME@@.log</string>
     </dict>
 </plist>
