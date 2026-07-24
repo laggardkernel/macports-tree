@@ -4,7 +4,6 @@
     <dict>
         <key>Label</key>
         <string>org.macports.@@NAME@@</string>
-        <key>EnvironmentVariables</key>
         <key>ProgramArguments</key>
         <array>
             <string>@@PREFIX@@/bin/@@ORIG_NAME@@</string>
