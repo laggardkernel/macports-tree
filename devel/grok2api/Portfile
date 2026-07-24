@@ -3,7 +3,7 @@
 PortSystem          1.0
 PortGroup           golang 1.0
 
-go.setup            github.com/chenyme/grok2api 3.0.8 v
+go.setup            github.com/chenyme/grok2api 3.0.9 v
 revision            0
 
 categories          devel www
@@ -136,4 +136,4 @@ Data directory: ${prefix}/var/lib/${name}
 Frontend SPA:   ${prefix}/share/${name}/frontend/dist
 "
 
-github.livecheck.regex  {([0-9.]+)}
+github.livecheck.regex  {v?(\d+(?:\.\d+)+(-.+)?)}
