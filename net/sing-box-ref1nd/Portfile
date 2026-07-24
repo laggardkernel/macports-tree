@@ -6,7 +6,7 @@ PortGroup           golang 1.0
 name                sing-box-ref1nd
 if {${subport} eq ${name}} {
     go.setup        github.com/reF1nd/sing-box 1.13.14-reF1nd.1 v
-    revision        1
+    revision        2
     conflicts       sing-box-ref1nd-devel
 
     livecheck.type  regex

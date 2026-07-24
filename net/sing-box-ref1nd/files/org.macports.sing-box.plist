@@ -5,16 +5,12 @@
         <key>Label</key>
         <string>org.macports.@@NAME@@</string>
         <key>EnvironmentVariables</key>
-        <dict>
-            <key>ENABLE_DEPRECATED_MISSING_DOMAIN_RESOLVER</key>
-            <string>true</string>
-        </dict>
         <key>ProgramArguments</key>
         <array>
             <string>@@PREFIX@@/bin/@@ORIG_NAME@@</string>
             <string>run</string>
-            <string>-C</string>
-            <string>@@PREFIX@@/etc/@@ORIG_NAME@@</string>
+            <string>-c</string>
+            <string>@@PREFIX@@/etc/@@ORIG_NAME@@/config.json</string>
             <string>--disable-color</string>
         </array>
         <key>RunAtLoad</key>
