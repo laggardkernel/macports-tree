@@ -5,18 +5,15 @@ PortGroup           golang 1.0
 
 name                sing-box-ref1nd
 if {${subport} eq ${name}} {
-    go.setup        github.com/reF1nd/sing-box 1.13.15-reF1nd v
+    go.setup        github.com/reF1nd/sing-box 1.13.18-reF1nd v
     revision        0
     conflicts       sing-box-ref1nd-devel
 
     livecheck.type  regex
     livecheck.regex {refs/tags/v(\d+(\.\d+)*-reF1nd(\.\d+)?)\.tar\.gz}
-
-    # Required for 1.13.x stable; not needed from 1.14.0-alpha.48 onward.
-    patchfiles      patch-protocol-dns-handle.diff
 }
 subport sing-box-ref1nd-devel {
-    go.setup        github.com/reF1nd/sing-box 1.14.0-beta.4-reF1nd v
+    go.setup        github.com/reF1nd/sing-box 1.14.0-beta.12-reF1nd v
     revision        0
     conflicts       sing-box-ref1nd
     livecheck.type  regex

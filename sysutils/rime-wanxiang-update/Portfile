@@ -4,8 +4,8 @@ PortGroup           python 1.0
 PortGroup           venv 1.0
 
 name                rime-wanxiang-update
-# 20260510
-version             b3a43d0
+# 20260809
+version             56fbf03
 categories          sysutils python
 platforms           darwin
 supported_archs     noarch
