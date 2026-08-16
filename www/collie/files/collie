@@ -1,0 +1,3 @@
+#!/bin/bash
+exec "@@PREFIX@@/bin/bun" run --no-install \
+    "@@PREFIX@@/share/@@NAME@@/bridge/index.ts" "$@"

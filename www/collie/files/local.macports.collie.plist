@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Disabled</key>
+  <true/>
+  <key>Label</key>
+  <string>local.macports.collie</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>COLLIE_HOST</key>
+    <string>127.0.0.1</string>
+    <key>COLLIE_PORT</key>
+    <string>8787</string>
+    <key>COLLIE_SKIP_SERVE</key>
+    <string>1</string>
+  </dict>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/opt/local/bin/collie</string>
+  </array>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+</dict>
+</plist>

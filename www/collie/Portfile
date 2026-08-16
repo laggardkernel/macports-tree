@@ -1,0 +1,119 @@
+# -*- coding: utf-8; mode: tcl; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*- vim:fenc=utf-8:ft=tcl:et:sw=4:ts=4:sts=4
+
+PortSystem          1.0
+PortGroup           github 1.0
+
+github.setup        AltanS collie 0.28.0 v
+revision            0
+github.tarball_from archive
+
+categories          www
+supported_archs     noarch
+license             MIT Nomirror
+maintainers         {@laggardkernel} openmaintainer
+installs_libs       no
+
+description         Mobile web UI for a Herdr agent herd, served by a Bun bridge
+long_description    {Collie is a phone web UI for Herdr. Vite builds a static
+                    PWA into web/dist; a Bun process serves that dist and the
+                    JSON API from 127.0.0.1.}
+homepage            https://github.com/AltanS/collie
+
+checksum.skip       yes
+
+depends_build-append \
+                    path:bin/bun:bun
+depends_run-append  path:bin/bun:bun
+depends_skip_archcheck-append bun
+
+use_configure       no
+
+# Vite PWA → web/dist. The bridge is TypeScript run by bun; no compile step.
+build {
+    ui_info "Building collie web UI (bun)"
+    system -W ${worksrcpath}/web "${prefix}/bin/bun install --frozen-lockfile"
+    system -W ${worksrcpath}/web "${prefix}/bin/bun run build"
+    if {![file exists ${worksrcpath}/web/dist/index.html]} {
+        return -code error "web/dist/index.html missing after vite build"
+    }
+}
+
+destroot {
+    set sharedir ${destroot}${prefix}/share/${name}
+    xinstall -d ${sharedir}
+
+    # Layout the bridge expects: share/collie/bridge + share/collie/web/dist
+    copy ${worksrcpath}/bridge ${sharedir}/bridge
+    xinstall -d ${sharedir}/web
+    copy ${worksrcpath}/web/dist ${sharedir}/web/dist
+    xinstall -m 0644 ${worksrcpath}/package.json ${sharedir}/
+
+    foreach f [glob -nocomplain ${sharedir}/bridge/*.test.ts \
+                                ${sharedir}/bridge/*/*.test.ts] {
+        file delete ${f}
+    }
+
+    xinstall -m 0755 ${filespath}/${name} ${destroot}${prefix}/bin/${name}
+    reinplace s%@@PREFIX@@%${prefix}%g ${destroot}${prefix}/bin/${name}
+    reinplace s%@@NAME@@%${name}%g     ${destroot}${prefix}/bin/${name}
+
+    xinstall -d ${destroot}${prefix}/share/doc/${name}
+    foreach f {README.md LICENSE} {
+        if {[file exists ${worksrcpath}/${f}]} {
+            xinstall -m 0644 ${worksrcpath}/${f} \
+                ${destroot}${prefix}/share/doc/${name}/
+        }
+    }
+}
+
+post-destroot {
+    # Raw plist (daemondo cannot pass all args cleanly)
+    set launchdir ${prefix}/etc/LaunchDaemons/org.macports.${name}
+    set launchfile ${launchdir}/org.macports.${name}.plist
+    xinstall -d ${destroot}${launchdir}
+    xinstall -m 644 ${filespath}/org.macports.${name}.plist ${destroot}${launchfile}
+
+    reinplace s%@@PREFIX@@%${prefix}%g ${destroot}${launchfile}
+    reinplace s%@@NAME@@%${name}%g     ${destroot}${launchfile}
+
+    xinstall -d -m 755 ${destroot}/Library/LaunchDaemons
+    ln -sf ${launchfile} ${destroot}/Library/LaunchDaemons/
+    system "chown -R ${install.user}:wheel ${destroot}${prefix}/etc/LaunchDaemons"
+}
+
+destroot.keepdirs   ${destroot}${prefix}/var/lib/${name} \
+                    ${destroot}${prefix}/var/log/${name}
+
+post-activate {
+    if {![file exists ${prefix}/var/lib/${name}]} {
+        xinstall -d ${prefix}/var/lib/${name}
+    }
+    if {![file exists ${prefix}/var/log/${name}]} {
+        xinstall -d ${prefix}/var/log/${name}
+    }
+}
+
+# Generate startup notes; install raw plist ourselves.
+startupitem.create      no
+startupitem.type        launchd
+
+notes "
+https://github.com/AltanS/collie
+
+Settings are Collie's own env vars (COLLIE_PORT, HERDR_SOCKET_PATH, …).
+The launchd job does not run as your login user, so set
+HERDR_SOCKET_PATH (and usually HOME) in the plist's EnvironmentVariables:
+
+    /Library/LaunchDaemons/org.macports.${name}.plist
+
+    sudo port load ${name}
+    sudo port unload ${name}
+
+Bridge binds 127.0.0.1:8787 and serves ${prefix}/share/${name}/web/dist
+plus /api (path is relative to the bridge source, not cwd). Open it locally
+at http://127.0.0.1:8787. External access is not configured by this port.
+
+Foreground: ${prefix}/bin/${name}
+"
+
+github.livecheck.regex  {([0-9.]+)}

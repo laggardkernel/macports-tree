@@ -1,0 +1,170 @@
+# collie
+
+MacPorts packaging for
+[AltanS/collie](https://github.com/AltanS/collie). Vite builds `web/dist`,
+and Bun serves that tree plus `/api`.
+
+`files/local.macports.collie.plist` is a **user LaunchAgent template**. The
+Portfile does not install it into `~/Library/LaunchAgents`.
+
+## Herdr plugin vs MacPorts paths
+
+The PWA and `package.json` must remain siblings of `bridge/`. Collie resolves
+them from `import.meta.dir`, not from the process working directory.
+
+```text
+<PLUGIN_ROOT>/
+  package.json
+  bridge/index.ts
+  web/dist/
+```
+
+<!-- markdownlint-disable MD013 -->
+
+| Path or behavior | Herdr plugin (`herdr plugin install` / `link`) | This Portfile (system LaunchDaemon) |
+| --- | --- | --- |
+| Checkout / app files | `~/.config/herdr/plugins/github/<hashed-id>/`, or the linked clone | `${prefix}/share/collie/` |
+| Built UI | `<PLUGIN_ROOT>/web/dist` | `${prefix}/share/collie/web/dist` |
+| Bridge entry | `<PLUGIN_ROOT>/bridge/index.ts` | `${prefix}/share/collie/bridge/index.ts` |
+| Config / `.env` | `~/.config/herdr/plugins/config/herdr.collie/.env`, sourced by `collie-ctl.sh` | None; set env on the plist or process |
+| Herdr socket | `~/.config/herdr/herdr.sock` | Daemon account's `~/.config/herdr/herdr.sock` unless `HERDR_SOCKET_PATH` is set |
+| Runtime state | `~/.local/state/collie/` | `${prefix}/var/lib/collie`, set through `COLLIE_STATE_DIR` |
+| Supervisor | User LaunchAgent `herdr.collie` | System LaunchDaemon `org.macports.collie` |
+| Process working directory | `<PLUGIN_ROOT>` | `${prefix}/var/lib/collie` |
+| Logs | `<config-dir>/collie.log` | None unless plist log keys are added |
+| Transcript defaults | Login user's agent homes | Daemon account's agent homes unless transcript roots are set |
+
+<!-- markdownlint-enable MD013 -->
+
+Runtime state includes the audit trail, uploads, push subscriptions, snooze,
+notification preferences, activity, and update state.
+
+The system daemon normally needs an explicit `HERDR_SOCKET_PATH` to reach a
+login user's Herdr socket. It also needs explicit transcript roots to read
+that user's agent homes.
+
+## User LaunchAgent template
+
+`files/local.macports.collie.plist` runs `/opt/local/bin/collie` as the login
+user. It declares the default bind host and port so they are easy to find,
+but leaves home-derived paths unset. Collie resolves those paths with
+`homedir()` under the login user, so they match the Herdr plugin even when
+launchd does not provide a `HOME` variable.
+
+<!-- markdownlint-disable MD013 -->
+
+| Path or setting | Value |
+| --- | --- |
+| Bind host | `COLLIE_HOST=127.0.0.1` |
+| Bind port | `COLLIE_PORT=8787` |
+| Managed front door | `COLLIE_SKIP_SERVE=1`; none is configured by this package |
+| Herdr socket | `~/.config/herdr/herdr.sock` (bridge fallback) |
+| Runtime state | `~/.local/state/collie` (bridge fallback) |
+| Transcripts | Login user's agent homes (bridge fallbacks) |
+
+<!-- markdownlint-enable MD013 -->
+
+The template is disabled and is not installed into `~/Library/LaunchAgents`.
+launchd does not expand `$HOME` or `~` in plist path strings; use absolute
+paths when adding path values.
+
+The system LaunchDaemon declares the same `COLLIE_HOST`, `COLLIE_PORT`, and
+`COLLIE_SKIP_SERVE` values. It additionally sets `COLLIE_STATE_DIR=${prefix}/var/lib/collie`,
+because its account's home is not an appropriate MacPorts state directory.
+No other bridge default has a universally correct replacement:
+
+- `HERDR_SOCKET_PATH` depends on which user's Herdr instance should be served.
+- Transcript roots depend on which agent tools and user homes should be read.
+- Security and Web Push values depend on the deployment and credentials.
+
+Keep `COLLIE_HOST=127.0.0.1` unless the security consequences are understood.
+Collie works directly at `http://127.0.0.1:8787`. External access is optional
+and is not configured by this package. A reverse proxy can treat Collie like
+any other loopback web application; it is not required. Change `COLLIE_PORT`
+when port `8787` conflicts with another service.
+
+## Environment variables
+
+The MacPorts `collie` helper only runs:
+
+```sh
+bun run --no-install …/bridge/index.ts
+```
+
+It does not source a `.env`. `--no-install` prevents a daemon from downloading
+missing packages at runtime. Put bridge settings on the process or in the
+launchd plist. This port does not install the optional `web-push` package, so
+Web Push remains disabled even when VAPID keys are set.
+
+Official `collie-ctl.sh` sources `<config-dir>/.env` before starting that same
+Bun process. A plugin `.env` can therefore contain any bridge variable.
+“Bridge + ctl” below means the control script also reads the value for its own
+behavior.
+
+### Bun bridge
+
+<!-- markdownlint-disable MD013 -->
+
+| Variable | Read by | Default | Role |
+| --- | --- | --- | --- |
+| `HERDR_SOCKET_PATH` | Bridge + ctl | `~/.config/herdr/herdr.sock` | Herdr control socket |
+| `HERDR_PLUGIN_STATE_DIR` | Bridge | See next row | Highest-priority runtime state directory |
+| `COLLIE_STATE_DIR` | Bridge | `~/.local/state/collie` | Runtime state when `HERDR_PLUGIN_STATE_DIR` is unset |
+| `COLLIE_HOST` | Bridge | `127.0.0.1` | Bind address |
+| `COLLIE_PORT` | Bridge + ctl | `8787` | Bridge bind port; the control script also uses it for managed serve |
+| `COLLIE_HERDR_DIAL` | Bridge | `auto` | Socket dialer: `auto`, `net`, or `bun` |
+| `COLLIE_POLL_MS` | Bridge | `1500` | Fast poll interval in milliseconds |
+| `COLLIE_POLL_IDLE_MS` | Bridge | `12000` | Safety-net poll while the event stream is healthy |
+| `COLLIE_NOTIFY_DELAY_MS` | Bridge | `30000` | Push debounce in milliseconds |
+| `COLLIE_READ_LINES` | Bridge | `200` | Pane scrollback lines |
+| `COLLIE_SUBMIT_KEYS` | Bridge | `Enter` | Comma-separated keys sent after a reply |
+| `COLLIE_MULTI_SESSION` | Bridge | On | Discover every Herdr session under the config root |
+| `COLLIE_TRANSCRIPT` | Bridge | On | Read pane history from agent session logs |
+| `COLLIE_TRANSCRIPT_ROOT` | Bridge | `~/.claude/projects` | Comma-separated Claude journal roots |
+| `COLLIE_CODEX_ROOT` | Bridge | `$CODEX_HOME/sessions` or `~/.codex/sessions` | Codex journals |
+| `COLLIE_PI_ROOT` | Bridge | `$PI_CODING_AGENT_DIR/sessions` or `~/.pi/agent/sessions` | Pi journals |
+| `COLLIE_OPENCODE_ROOT` | Bridge | `$XDG_DATA_HOME/opencode` or `~/.local/share/opencode` | OpenCode journals |
+| `COLLIE_TRUSTED_USER` | Bridge | Empty | A present `Tailscale-User-Login` header must match this value |
+| `COLLIE_DEVICE_HEADER` | Bridge | Empty | Name of the proxy-injected device-id header |
+| `COLLIE_DEVICE_ALLOWLIST` | Bridge | Empty | Comma-separated device ids allowed to write |
+| `COLLIE_ALLOWED_ORIGINS` | Bridge | Empty | Comma-separated full browser origins |
+| `COLLIE_PUBLIC_HOSTS` | Bridge | Empty | Comma-separated Host-header allowlist |
+| `COLLIE_VAPID_PUBLIC` | Bridge | Empty | Web Push public key |
+| `COLLIE_VAPID_PRIVATE` | Bridge | Empty | Web Push private key |
+| `COLLIE_VAPID_SUBJECT` | Bridge | `mailto:admin@example.com` | Web Push subject |
+| `COLLIE_SKIP_SERVE` | Bridge + ctl | Off | Disable the control script's managed front door and select the corresponding bridge warnings |
+| `COLLIE_UPDATE_REPO` | Bridge | `AltanS/collie` | GitHub repository used for update checks |
+
+<!-- markdownlint-enable MD013 -->
+
+The bridge also uses `HOME` through `homedir()`, plus `CODEX_HOME`,
+`PI_CODING_AGENT_DIR`, and `XDG_DATA_HOME` when deriving defaults. On Windows,
+it also uses `APPDATA`.
+
+### `collie-ctl.sh` only
+
+These are not read by `bun run bridge/index.ts`. They are unused by the
+MacPorts helper and user LaunchAgent template.
+
+<!-- markdownlint-disable MD013 -->
+
+| Variable | Role |
+| --- | --- |
+| `HERDR_PLUGIN_CONFIG_DIR` | Directory containing the `.env` sourced by the control script |
+| `COLLIE_SERVE_MODE` | `https` or `http` mode for managed `tailscale serve` |
+| `COLLIE_PUBLIC_URL` | URL printed and QR-encoded when managed serve is skipped |
+| `BUN_INSTALL` | Alternative Bun installation root used while locating `bun` |
+| `SKIP_VERSION_CHECK` | Skip release-version consistency checks during `collie-ctl.sh build` |
+| `SKIP_TYPECHECK` | Skip TypeScript checks during `collie-ctl.sh build` |
+
+<!-- markdownlint-enable MD013 -->
+
+The script creates private `COLLIE_SERVE_*` variables for inline ownership
+checks. They are implementation details, not user configuration.
+
+### Vite development server only
+
+| Variable | Role |
+| --- | --- |
+| `COLLIE_DEV_TARGET` | API proxy target for `vite dev` |
+| `COLLIE_DEV_HOSTS` | Additional Host headers accepted by `vite dev` |
