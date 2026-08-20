@@ -19,6 +19,10 @@ subport sing-box-ref1nd-devel {
     livecheck.type  regex
     livecheck.regex {refs/tags/v(\d+(\.\d+){1,}-[^"]+-reF1nd(\.\d+)?)\.tar\.gz}
 }
+# Private x/net linknames fail to link with Go 1.27.
+depends_build-replace port:go port:go-1.26
+go.bin              ${prefix}/bin/go-1.26
+
 categories          net
 maintainers         {@laggardkernel} openmaintainer
 license             MIT Nomirror
