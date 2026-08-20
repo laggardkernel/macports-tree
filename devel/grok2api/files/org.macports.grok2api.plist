@@ -6,14 +6,15 @@
         <string>org.macports.@@NAME@@</string>
         <key>ProgramArguments</key>
         <array>
+            <string>@@PREFIX@@/bin/@@ORIG_NAME@@</string>
             <string>--config</string>
-            <string>@@PREFIX@@/etc/@@NAME@@/config.yaml</string>
+            <string>@@PREFIX@@/etc/@@ORIG_NAME@@/config.yaml</string>
         </array>
         <key>RunAtLoad</key>
         <true/>
         <key>KeepAlive</key>
         <true/>
         <key>WorkingDirectory</key>
-        <string>@@PREFIX@@/var/lib/@@NAME@@</string>
+        <string>@@PREFIX@@/var/lib/@@ORIG_NAME@@</string>
     </dict>
 </plist>
