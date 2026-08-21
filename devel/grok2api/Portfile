@@ -17,6 +17,9 @@ subport ${name}-devel {
     revision        0
     conflicts       ${name}
 
+    # Drop the 1m floor on idleAccountCooldown; trigger already honors any >0 duration.
+    patchfiles      patch-idle-account-cooldown-min.diff
+
     # git ls-remote returns a 40-digit SHA; compare against go.setup, not version.
     livecheck.type      git
     livecheck.url       ${git.url}
