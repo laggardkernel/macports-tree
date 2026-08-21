@@ -12,12 +12,18 @@ github.setup    tmux tmux 3.7c
 if {${subport} eq ${name}} {
     revision        0
     conflicts       tmux-devel
+    github.livecheck.regex {([0-9.]+[a-z]?)}
 }
 subport tmux-devel-custom {
-    github.setup    tmux tmux 3542bfa5b8f2a71bfe1f12dfae7f76d1a48257de
-    version         20251127-[string range ${github.version} 0 6]
+    github.setup    tmux tmux c1f947a3c5bc72a40c32dead736f84c4628791ec
+    version         20250822-[string range ${github.version} 0 6]
     revision        0
     conflicts       tmux
+
+    # Parent github.setup hard-sets livecheck.type regex; override for commit-based devel.
+    livecheck.type      git
+    livecheck.url       ${git.url}
+    livecheck.version   ${github.version}
 }
 categories      sysutils
 maintainers     {evermeet.cx:tessarek @tessus} openmaintainer
@@ -110,5 +116,3 @@ notes {
     On legacy systems, consider installing port tmux-pasteboard to\
     integrate the system pasteboard with tmux.
 }
-
-github.livecheck.regex {([0-9.]+[a-z]?)}
