@@ -1,0 +1,28 @@
+{
+  "id": "collie-helper-ctl-gap",
+  "name": "collie-helper-ctl-gap",
+  "title": "Adapt collie helper from collie-ctl.sh",
+  "description": "",
+  "status": "completed",
+  "dev_type": null,
+  "scope": null,
+  "package": null,
+  "priority": "P2",
+  "creator": "lk",
+  "assignee": "lk",
+  "createdAt": "2026-08-23",
+  "completedAt": "2026-08-23",
+  "branch": null,
+  "base_branch": "develop",
+  "worktree_path": null,
+  "commit": null,
+  "pr_url": null,
+  "subtasks": [],
+  "children": [],
+  "parent": null,
+  "relatedFiles": [],
+  "notes": "",
+  "meta": {
+    "description": "Compare MacPorts collie helper vs upstream collie-ctl.sh for reverse-proxy-only, non-plugin install"
+  }
+}
