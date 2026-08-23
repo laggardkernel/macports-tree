@@ -148,6 +148,45 @@ GitHub.sublime-settings
 .direnv
 .envrc
 
+### Agents ###
+# --- Personal / local instruction overrides (never commit) ---
+CLAUDE.local.md
+AGENTS.override.md
+*.local.md
+
+# --- Claude Code ---
+# Keep shared config (settings.json, rules/, commands/, skills/, agents/)
+# Ignore local overrides + runtime / session data
+.claude/*
+!.claude/settings.json
+!.claude/rules/
+!.claude/commands/
+!.claude/skills/
+!.claude/agents/
+!.claude/hooks/
+
+# --- Codex ---
+# AGENTS.md is committed; only the override is personal
+# (project .codex/config.toml can be committed if it contains shared non-secret settings)
+
+# --- Cursor ---
+# Commit .cursor/rules/ (and .cursorignore)
+# Ignore any generated/local Cursor state if it appears
+.cursor/ide-state.json
+.cursor/*.log
+
+# --- Grok Build ---
+# AGENTS.md and project .grok/ (config.toml, skills, hooks, agents) are shared
+# Ignore generated / runtime artifacts
+.grok/generated-media/
+.grok/computer/
+.grok/sessions/
+
+# --- trellis ---
+# For team work, ignore user workspace, and
+#  set 'session_auto_commit: false' in config
+.trellis/workspace
+
 ### Custom
 # macports: https://github.com/macports/macports-ports/blob/master/.gitignore
 /PortIndex
@@ -155,7 +194,7 @@ GitHub.sublime-settings
 
 */*/work
 
-Portfile~
-*.tcl~
-*.diff~
-*.patch~
+Portfile
+*.tcl
+*.diff
+*.patch
