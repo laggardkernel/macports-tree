@@ -15,6 +15,7 @@ them from `import.meta.dir`, not from the process working directory.
 ```text
 <PLUGIN_ROOT>/
   package.json
+  node_modules/          # after bun install; web-push lives here
   bridge/index.ts
   web/dist/
 ```
@@ -26,7 +27,9 @@ them from `import.meta.dir`, not from the process working directory.
 | Checkout / app files | `~/.config/herdr/plugins/github/<hashed-id>/`, or the linked clone | `${prefix}/share/collie/` |
 | Built UI | `<PLUGIN_ROOT>/web/dist` | `${prefix}/share/collie/web/dist` |
 | Bridge entry | `<PLUGIN_ROOT>/bridge/index.ts` | `${prefix}/share/collie/bridge/index.ts` |
-| Config / `.env` | `~/.config/herdr/plugins/config/herdr.collie/.env`, sourced by `collie-ctl.sh` | None; set env on the plist or process |
+| Config / `.env` | `~/.config/herdr/plugins/config/herdr.collie/.env`, sourced by `collie-ctl.sh` | Optional `--env-file PATH` on `${prefix}/bin/collie`; otherwise plist/process env |
+| `web-push` | `<PLUGIN_ROOT>/node_modules/web-push` after `bun install` at the checkout root | `${prefix}/share/collie/node_modules/web-push` |
+| Push helpers | `scripts/push-keys.ts`, `scripts/push-test.ts` via `collie-ctl.sh` | `${prefix}/bin/collie push-keys` / `push-test` |
 | Herdr socket | `~/.config/herdr/herdr.sock` | Daemon account's `~/.config/herdr/herdr.sock` unless `HERDR_SOCKET_PATH` is set |
 | Runtime state | `~/.local/state/collie/` | `${prefix}/var/lib/collie`, set through `COLLIE_STATE_DIR` |
 | Supervisor | User LaunchAgent `herdr.collie` | System LaunchDaemon `org.macports.collie` |
@@ -85,21 +88,59 @@ when port `8787` conflicts with another service.
 
 ## Environment variables
 
-The MacPorts `collie` helper only runs:
+The MacPorts `collie` helper runs the bridge, and two push subcommands:
 
 ```sh
-bun run --no-install …/bridge/index.ts
+collie [--env-file PATH]                  # bun run --no-install …/bridge/index.ts
+collie --env-file PATH push-keys […]      # scripts/push-keys.ts
+collie [--env-file PATH] push-test […]    # scripts/push-test.ts
 ```
 
-It does not source a `.env`. `--no-install` prevents a daemon from downloading
-missing packages at runtime. Put bridge settings on the process or in the
-launchd plist. This port does not install the optional `web-push` package, so
-Web Push remains disabled even when VAPID keys are set.
+`--env-file` is optional for the bridge and `push-test`. When it is passed, the
+helper sources that file (`set -a; . PATH`) before exec. When it is omitted,
+nothing is sourced — set variables on the process or in the launchd plist.
+`push-keys` always needs `--env-file`; that is the file it writes.
 
-Official `collie-ctl.sh` sources `<config-dir>/.env` before starting that same
-Bun process. A plugin `.env` can therefore contain any bridge variable.
-“Bridge + ctl” below means the control script also reads the value for its own
-behavior.
+`--no-install` prevents a daemon from downloading missing packages at runtime.
+`NODE_PATH` is set to `${prefix}/share/collie/node_modules` so `web-push` is
+found even if the working directory is not the app root.
+
+A plugin install does not set `NODE_PATH`. `collie-ctl.sh build` / the
+manifest `[[build]]` step runs `bun install` in `<PLUGIN_ROOT>`, which is
+the directory that contains `package.json`. Bun then resolves `import "web-push"`
+from `bridge/index.ts` by walking up to that `package.json` and using
+`<PLUGIN_ROOT>/node_modules`. This port copies the same layout under
+`${prefix}/share/collie/`.
+
+### Web Push
+
+Off until VAPID keys are in the environment the bridge actually sees.
+
+`herdr plugin action invoke push-keys --plugin herdr.collie` is not a Herdr
+builtin. The plugin manifest runs `bash scripts/collie-ctl.sh push-keys`,
+which execs `scripts/push-keys.ts` against the plugin config dir's `.env`.
+The script generates a P-256 VAPID pair with `node:crypto` (it does not
+need `web-push` for keygen) and writes `COLLIE_VAPID_PUBLIC` /
+`COLLIE_VAPID_PRIVATE` / optional `COLLIE_VAPID_SUBJECT` at mode 600.
+
+This port ships that same script:
+
+```sh
+collie --env-file ~/.config/collie.env push-keys mailto:you@example.com
+```
+
+Add `--env-file` and the absolute path as extra `ProgramArguments` after
+`/opt/local/bin/collie`, then reload the job so the bridge reads the keys.
+`kickstart -k` does not pick up a changed plist; bootout + bootstrap does.
+
+```sh
+collie --env-file ~/.config/collie.env push-test
+```
+
+Official `collie-ctl.sh` sources `<config-dir>/.env` before starting the
+same Bun process. A plugin `.env` can therefore contain any bridge variable.
+“Bridge + ctl” below means the control script also reads the value for its
+own behavior.
 
 ### Bun bridge
 
@@ -144,7 +185,8 @@ it also uses `APPDATA`.
 ### `collie-ctl.sh` only
 
 These are not read by `bun run bridge/index.ts`. They are unused by the
-MacPorts helper and user LaunchAgent template.
+MacPorts helper and user LaunchAgent template. `--env-file` is this port's
+stand-in for sourcing `<config-dir>/.env`.
 
 <!-- markdownlint-disable MD013 -->
 

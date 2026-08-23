@@ -4,7 +4,7 @@ PortSystem          1.0
 PortGroup           github 1.0
 
 github.setup        AltanS collie 0.32.0 v
-revision            0
+revision            1
 github.tarball_from archive
 
 categories          www
@@ -29,12 +29,19 @@ depends_skip_archcheck-append bun
 use_configure       no
 
 # Vite PWA → web/dist. The bridge is TypeScript run by bun; no compile step.
+# Root bun install --production pulls optionalDependencies (web-push).
 build {
     ui_info "Building collie web UI (bun)"
     system -W ${worksrcpath}/web "${prefix}/bin/bun install --frozen-lockfile"
     system -W ${worksrcpath}/web "${prefix}/bin/bun run build"
     if {![file exists ${worksrcpath}/web/dist/index.html]} {
         return -code error "web/dist/index.html missing after vite build"
+    }
+
+    ui_info "Installing collie runtime deps (bun)"
+    system -W ${worksrcpath} "${prefix}/bin/bun install --frozen-lockfile --production"
+    if {![file exists ${worksrcpath}/node_modules/web-push]} {
+        return -code error "node_modules/web-push missing after bun install"
     }
 }
 
@@ -43,10 +50,17 @@ destroot {
     xinstall -d ${sharedir}
 
     # Layout the bridge expects: share/collie/bridge + share/collie/web/dist
+    # + share/collie/node_modules (web-push), same as a plugin checkout after bun install.
     copy ${worksrcpath}/bridge ${sharedir}/bridge
     xinstall -d ${sharedir}/web
     copy ${worksrcpath}/web/dist ${sharedir}/web/dist
+    copy ${worksrcpath}/node_modules ${sharedir}/node_modules
     xinstall -m 0644 ${worksrcpath}/package.json ${sharedir}/
+    xinstall -d ${sharedir}/scripts
+    xinstall -m 0644 ${worksrcpath}/scripts/push-keys.ts \
+        ${sharedir}/scripts/
+    xinstall -m 0644 ${worksrcpath}/scripts/push-test.ts \
+        ${sharedir}/scripts/
 
     foreach f [glob -nocomplain ${sharedir}/bridge/*.test.ts \
                                 ${sharedir}/bridge/*/*.test.ts] {
@@ -114,6 +128,8 @@ plus /api (path is relative to the bridge source, not cwd). Open it locally
 at http://127.0.0.1:8787. External access is not configured by this port.
 
 Foreground: ${prefix}/bin/${name}
+    ${prefix}/bin/${name} --env-file /path/to/collie.env
+    ${prefix}/bin/${name} --env-file /path/to/collie.env push-keys mailto:you@example.com
 "
 
 github.livecheck.regex  {([0-9.]+)}
