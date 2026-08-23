@@ -21,42 +21,30 @@ the rest conversationally.
 
 ## Status (update the checkboxes as you complete each item)
 
-- [ ] Fill backend guidelines
-- [ ] Fill frontend guidelines
-- [ ] Add code examples
+- [x] Replace non-applicable backend/frontend templates with MacPorts Portfile guidance
+- [x] Document local PortGroup contracts and consumers
+- [x] Document bundled support files, launchd services, patches, and scripts
+- [x] Document update, revision, index, and verification workflows
+- [x] Add source-backed examples and anti-patterns
 
 ---
 
-## Spec files to populate
+## Spec files populated
 
+The generated full-stack template did not match this repository, which is a
+single MacPorts overlay. The bootstrap reshaped `.trellis/spec/` around its
+actual source boundaries:
 
-### Backend guidelines
-
-| File | What to document |
+| Directory | What it documents |
 |------|------------------|
-| `.trellis/spec/backend/directory-structure.md` | Where different file types go (routes, services, utils) |
-| `.trellis/spec/backend/database-guidelines.md` | ORM, migrations, query patterns, naming conventions |
-| `.trellis/spec/backend/error-handling.md` | How errors are caught, logged, and returned |
-| `.trellis/spec/backend/logging-guidelines.md` | Log levels, format, what to log |
-| `.trellis/spec/backend/quality-guidelines.md` | Code review standards, testing requirements |
+| `.trellis/spec/portfiles/` | Portfile structure, metadata, phases, dependencies, variants, subports, and installed-state rules |
+| `.trellis/spec/portgroups/` | Local PortGroup APIs, lazy defaults, callbacks, compatibility, and consumer checks |
+| `.trellis/spec/support-files/` | Launchd plists, executable helpers, patches, configs, and other bundled assets |
+| `.trellis/spec/maintenance/` | Version/revision policy, livecheck, generated indexes, and verification commands |
+| `.trellis/spec/guides/` | Cross-layer path/state tracing and evidence-based reuse decisions |
 
-
-### Frontend guidelines
-
-| File | What to document |
-|------|------------------|
-| `.trellis/spec/frontend/directory-structure.md` | Component/page/hook organization |
-| `.trellis/spec/frontend/component-guidelines.md` | Component patterns, props conventions |
-| `.trellis/spec/frontend/hook-guidelines.md` | Custom hook naming, patterns |
-| `.trellis/spec/frontend/state-management.md` | State library, patterns, what goes where |
-| `.trellis/spec/frontend/type-safety.md` | TypeScript conventions, type organization |
-| `.trellis/spec/frontend/quality-guidelines.md` | Linting, testing, accessibility |
-
-
-### Thinking guides (already populated)
-
-`.trellis/spec/guides/` contains general thinking guides pre-filled with
-best practices. Customize only if something clearly doesn't fit this project.
+Repository analysis and validation assumptions are recorded in
+`research/repository-analysis.md`.
 
 ---
 
