@@ -43,6 +43,9 @@ build {
     if {![file exists ${worksrcpath}/node_modules/web-push]} {
         return -code error "node_modules/web-push missing after bun install"
     }
+    if {![file exists ${worksrcpath}/node_modules/qrcode-terminal]} {
+        return -code error "node_modules/qrcode-terminal missing after bun install"
+    }
 }
 
 destroot {
@@ -57,10 +60,10 @@ destroot {
     copy ${worksrcpath}/node_modules ${sharedir}/node_modules
     xinstall -m 0644 ${worksrcpath}/package.json ${sharedir}/
     xinstall -d ${sharedir}/scripts
-    xinstall -m 0644 ${worksrcpath}/scripts/push-keys.ts \
-        ${sharedir}/scripts/
-    xinstall -m 0644 ${worksrcpath}/scripts/push-test.ts \
-        ${sharedir}/scripts/
+    foreach f {push-keys.ts push-test.ts qr.ts} {
+        xinstall -m 0644 ${worksrcpath}/scripts/${f} \
+            ${sharedir}/scripts/
+    }
 
     foreach f [glob -nocomplain ${sharedir}/bridge/*.test.ts \
                                 ${sharedir}/bridge/*/*.test.ts] {
@@ -127,8 +130,9 @@ Bridge binds 127.0.0.1:8787 and serves ${prefix}/share/${name}/web/dist
 plus /api (path is relative to the bridge source, not cwd). Open it locally
 at http://127.0.0.1:8787. External access is not configured by this port.
 
-Foreground: ${prefix}/bin/${name}
-    ${prefix}/bin/${name} --env-file /path/to/collie.env
+Foreground: ${prefix}/bin/${name} bridge
+    ${prefix}/bin/${name} --env-file /path/to/collie.env bridge
+    ${prefix}/bin/${name} --env-file /path/to/collie.env status
     ${prefix}/bin/${name} --env-file /path/to/collie.env push-keys mailto:you@example.com
 "
 

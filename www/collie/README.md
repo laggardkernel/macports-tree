@@ -30,6 +30,7 @@ them from `import.meta.dir`, not from the process working directory.
 | Config / `.env` | `~/.config/herdr/plugins/config/herdr.collie/.env`, sourced by `collie-ctl.sh` | Optional `--env-file PATH` on `${prefix}/bin/collie`; otherwise plist/process env |
 | `web-push` | `<PLUGIN_ROOT>/node_modules/web-push` after `bun install` at the checkout root | `${prefix}/share/collie/node_modules/web-push` |
 | Push helpers | `scripts/push-keys.ts`, `scripts/push-test.ts` via `collie-ctl.sh` | `${prefix}/bin/collie push-keys` / `push-test` |
+| Diagnostics | `collie-ctl.sh status` / `url` / `version` / `qr` | `${prefix}/bin/collie status` / `url` / `version` / `qr` |
 | Herdr socket | `~/.config/herdr/herdr.sock` | Daemon account's `~/.config/herdr/herdr.sock` unless `HERDR_SOCKET_PATH` is set |
 | Runtime state | `~/.local/state/collie/` | `${prefix}/var/lib/collie`, set through `COLLIE_STATE_DIR` |
 | Supervisor | User LaunchAgent `herdr.collie` | System LaunchDaemon `org.macports.collie` |
@@ -48,9 +49,9 @@ that user's agent homes.
 
 ## User LaunchAgent template
 
-`files/local.macports.collie.plist` runs `/opt/local/bin/collie` as the login
-user. It declares the default bind host and port so they are easy to find,
-but leaves home-derived paths unset. Collie resolves those paths with
+`files/local.macports.collie.plist` runs `/opt/local/bin/collie bridge` as the
+login user. It declares the default bind host and port so they are easy to
+find, but leaves home-derived paths unset. Collie resolves those paths with
 `homedir()` under the login user, so they match the Herdr plugin even when
 launchd does not provide a `HOME` variable.
 
@@ -88,22 +89,28 @@ when port `8787` conflicts with another service.
 
 ## Environment variables
 
-The MacPorts `collie` helper runs the bridge, and two push subcommands:
+The MacPorts `collie` helper is a subcommand dispatcher. Global options come
+before the verb. Bare `collie` prints usage and exits 2.
 
 ```sh
-collie [--env-file PATH]                  # bun run --no-install …/bridge/index.ts
-collie --env-file PATH push-keys […]      # scripts/push-keys.ts
-collie [--env-file PATH] push-test […]    # scripts/push-test.ts
+collie [--env-file PATH] bridge [args...]  # bun run --no-install …/bridge/index.ts
+collie [--env-file PATH] status            # loopback probe + local/proxy URLs
+collie [--env-file PATH] url               # COLLIE_PUBLIC_URL, else loopback
+collie [--env-file PATH] version           # web/dist/build-info.json stamp
+collie [--env-file PATH] qr                # terminal QR of COLLIE_PUBLIC_URL
+collie --env-file PATH push-keys […]       # scripts/push-keys.ts
+collie [--env-file PATH] push-test […]     # scripts/push-test.ts
 ```
 
-`--env-file` is optional for the bridge and `push-test`. When it is passed, the
-helper sources that file (`set -a; . PATH`) before exec. When it is omitted,
-nothing is sourced — set variables on the process or in the launchd plist.
+`--env-file` is optional except for `push-keys`. When it is passed, the helper
+sources that file (`set -a; . PATH`) before exec. When it is omitted, nothing
+is sourced — set variables on the process or in the launchd plist.
 `push-keys` always needs `--env-file`; that is the file it writes.
+`qr` always needs `COLLIE_PUBLIC_URL` (loopback is not a phone URL).
 
 `--no-install` prevents a daemon from downloading missing packages at runtime.
-`NODE_PATH` is set to `${prefix}/share/collie/node_modules` so `web-push` is
-found even if the working directory is not the app root.
+`NODE_PATH` is set to `${prefix}/share/collie/node_modules` so `web-push` and
+`qrcode-terminal` are found even if the working directory is not the app root.
 
 A plugin install does not set `NODE_PATH`. `collie-ctl.sh build` / the
 manifest `[[build]]` step runs `bun install` in `<PLUGIN_ROOT>`, which is
@@ -129,9 +136,10 @@ This port ships that same script:
 collie --env-file ~/.config/collie.env push-keys mailto:you@example.com
 ```
 
-Add `--env-file` and the absolute path as extra `ProgramArguments` after
-`/opt/local/bin/collie`, then reload the job so the bridge reads the keys.
-`kickstart -k` does not pick up a changed plist; bootout + bootstrap does.
+Put `--env-file`, the absolute path, and `bridge` in `ProgramArguments` —
+global options before the verb — then reload the job so the bridge reads the
+keys. `kickstart -k` does not pick up a changed plist; bootout + bootstrap
+does.
 
 ```sh
 collie --env-file ~/.config/collie.env push-test
@@ -152,7 +160,7 @@ own behavior.
 | `HERDR_PLUGIN_STATE_DIR` | Bridge | See next row | Highest-priority runtime state directory |
 | `COLLIE_STATE_DIR` | Bridge | `~/.local/state/collie` | Runtime state when `HERDR_PLUGIN_STATE_DIR` is unset |
 | `COLLIE_HOST` | Bridge | `127.0.0.1` | Bind address |
-| `COLLIE_PORT` | Bridge + ctl | `8787` | Bridge bind port; the control script also uses it for managed serve |
+| `COLLIE_PORT` | Bridge + helper | `8787` | Bridge bind port; helper `status` / `url` use it for the loopback URL |
 | `COLLIE_HERDR_DIAL` | Bridge | `auto` | Socket dialer: `auto`, `net`, or `bun` |
 | `COLLIE_POLL_MS` | Bridge | `1500` | Fast poll interval in milliseconds |
 | `COLLIE_POLL_IDLE_MS` | Bridge | `12000` | Safety-net poll while the event stream is healthy |
@@ -174,6 +182,7 @@ own behavior.
 | `COLLIE_VAPID_PRIVATE` | Bridge | Empty | Web Push private key |
 | `COLLIE_VAPID_SUBJECT` | Bridge | `mailto:admin@example.com` | Web Push subject |
 | `COLLIE_SKIP_SERVE` | Bridge + ctl | Off | Disable the control script's managed front door and select the corresponding bridge warnings |
+| `COLLIE_PUBLIC_URL` | Helper | Empty | Reverse-proxy URL printed by `status` / `url` and encoded by `qr` |
 | `COLLIE_UPDATE_REPO` | Bridge | `AltanS/collie` | GitHub repository used for update checks |
 
 <!-- markdownlint-enable MD013 -->
@@ -194,7 +203,6 @@ stand-in for sourcing `<config-dir>/.env`.
 | --- | --- |
 | `HERDR_PLUGIN_CONFIG_DIR` | Directory containing the `.env` sourced by the control script |
 | `COLLIE_SERVE_MODE` | `https` or `http` mode for managed `tailscale serve` |
-| `COLLIE_PUBLIC_URL` | URL printed and QR-encoded when managed serve is skipped |
 | `BUN_INSTALL` | Alternative Bun installation root used while locating `bun` |
 | `SKIP_VERSION_CHECK` | Skip release-version consistency checks during `collie-ctl.sh build` |
 | `SKIP_TYPECHECK` | Skip TypeScript checks during `collie-ctl.sh build` |
