@@ -83,9 +83,11 @@ No other bridge default has a universally correct replacement:
 
 Keep `COLLIE_HOST=127.0.0.1` unless the security consequences are understood.
 Collie works directly at `http://127.0.0.1:8787`. External access is optional
-and is not configured by this package. A reverse proxy can treat Collie like
-any other loopback web application; it is not required. Change `COLLIE_PORT`
-when port `8787` conflicts with another service.
+and is not configured by this package. From 0.35.0, Host validation fails
+closed: a reverse proxy or tunnel must set `COLLIE_PUBLIC_HOSTS` to the public
+hostname (and usually `COLLIE_ALLOWED_ORIGINS` / `COLLIE_PUBLIC_URL`).
+Loopback Hosts still pass without that list. `COLLIE_ALLOW_ANY_HOST=1` opts
+out. Change `COLLIE_PORT` when port `8787` conflicts with another service.
 
 ## Environment variables
 

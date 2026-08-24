@@ -3,8 +3,8 @@
 PortSystem          1.0
 PortGroup           github 1.0
 
-github.setup        AltanS collie 0.32.0 v
-revision            1
+github.setup        AltanS collie 0.35.0 v
+revision            0
 github.tarball_from archive
 
 categories          www
@@ -129,6 +129,10 @@ HERDR_SOCKET_PATH (and usually HOME) in the plist's EnvironmentVariables:
 Bridge binds 127.0.0.1:8787 and serves ${prefix}/share/${name}/web/dist
 plus /api (path is relative to the bridge source, not cwd). Open it locally
 at http://127.0.0.1:8787. External access is not configured by this port.
+
+If a reverse proxy or tunnel forwards a public Host, set COLLIE_PUBLIC_HOSTS
+to that hostname (Host validation fails closed). Loopback still works
+without it. COLLIE_ALLOW_ANY_HOST=1 opts out.
 
 Foreground: ${prefix}/bin/${name} bridge
     ${prefix}/bin/${name} --env-file /path/to/collie.env bridge
