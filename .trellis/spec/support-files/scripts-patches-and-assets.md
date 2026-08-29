@@ -24,7 +24,7 @@ Existing minimal wrappers do not all use strict mode; improve a touched wrapper 
 
 Store patches in the port’s `files/` directory with descriptive `patch-*.diff` names. Keep standard unified-diff headers and upstream-relative paths, as in:
 
-- `devel/grok2api/files/patch-idle-account-cooldown-min.diff`
+- `devel/grok2api/files/patch-disable-2xx-account-cooldown.diff`
 - `net/aria2-custom/files/patch-src-SimpleRandomizer.cc.diff`
 - `archivers/tarix/files/patch-src_fuse_rofs.c.diff`
 

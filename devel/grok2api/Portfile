@@ -5,20 +5,23 @@ PortGroup           golang 1.0
 
 name                grok2api
 if {${subport} eq ${name}} {
-    go.setup        github.com/chenyme/grok2api 3.1.4 v
-    revision        1
+    go.setup        github.com/chenyme/grok2api 3.1.5 v
+    revision        0
     conflicts       ${name}-devel
+
+    # Suppress account health changes after 2xx responses; keep non-2xx handling.
+    patchfiles      patch-disable-2xx-account-cooldown.diff
 
     github.livecheck.regex  {v?(\d+(?:\.\d+)+(-.+)?)}
 }
 subport ${name}-devel {
-    go.setup        github.com/chenyme/grok2api d6f6e9f5f8e5d643879a4b12741f64a2e4c8d7a7
+    go.setup        github.com/chenyme/grok2api 62d2775cb3cd5196cc885dd98e323c90afeda023
     version         [string range ${github.version} 0 6]
     revision        0
     conflicts       ${name}
 
-    # Drop the 1m floor on idleAccountCooldown; trigger already honors any >0 duration.
-    patchfiles      patch-idle-account-cooldown-min.diff
+    # Suppress account health changes after 2xx responses; keep non-2xx handling.
+    patchfiles      patch-disable-2xx-account-cooldown.diff
 
     # git ls-remote returns a 40-digit SHA; compare against go.setup, not version.
     livecheck.type      git
