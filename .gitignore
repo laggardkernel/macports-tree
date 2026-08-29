@@ -193,8 +193,3 @@ AGENTS.override.md
 /PortIndex.quick
 
 */*/work
-
-Portfile
-*.tcl
-*.diff
-*.patch
