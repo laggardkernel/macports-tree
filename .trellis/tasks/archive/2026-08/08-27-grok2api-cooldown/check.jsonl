@@ -1,0 +1,6 @@
+{"file":".trellis/spec/portfiles/index.md","reason":"Portfile lint and revision quality gate"}
+{"file":".trellis/spec/support-files/index.md","reason":"Patch-file quality gate"}
+{"file":".trellis/spec/support-files/scripts-patches-and-assets.md","reason":"Patch applicability and minimality checks"}
+{"file":".trellis/spec/maintenance/updates-and-indexes.md","reason":"Revision and generated-index checks"}
+{"file":".trellis/spec/maintenance/verification.md","reason":"Required lint, patch-phase, and temporary PortIndex verification"}
+{"file":".trellis/tasks/08-27-grok2api-cooldown/research/cooldown-source.md","reason":"Expected behavior, call sites, risks, and affected upstream tests"}

@@ -1,0 +1,6 @@
+{"file":".trellis/spec/portfiles/index.md","reason":"Portfile pre-development and revision requirements"}
+{"file":".trellis/spec/portfiles/structure-and-metadata.md","reason":"Subport revision and comment conventions"}
+{"file":".trellis/spec/support-files/index.md","reason":"Bundled patch ownership checklist"}
+{"file":".trellis/spec/support-files/scripts-patches-and-assets.md","reason":"Minimal unified-diff and patch declaration rules"}
+{"file":".trellis/spec/maintenance/updates-and-indexes.md","reason":"Packaging-only revision policy"}
+{"file":".trellis/tasks/08-27-grok2api-cooldown/research/cooldown-source.md","reason":"Pinned upstream trace and narrow shared patch boundary"}
