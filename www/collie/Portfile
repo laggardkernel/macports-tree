@@ -3,76 +3,66 @@
 PortSystem          1.0
 PortGroup           github 1.0
 
-github.setup        AltanS collie 0.35.0 v
+github.setup        AltanS collie 1.2.0 v
 revision            0
 github.tarball_from archive
 
 categories          www
-supported_archs     noarch
 license             MIT Nomirror
 maintainers         {@laggardkernel} openmaintainer
 installs_libs       no
 
 description         Mobile web UI for a Herdr agent herd, served by a Bun bridge
 long_description    {Collie is a phone web UI for Herdr. Vite builds a static
-                    PWA into web/dist; a Bun process serves that dist and the
-                    JSON API from 127.0.0.1.}
+                    PWA into web/dist; a compiled Bun binary serves that dist
+                    and the JSON API from 127.0.0.1.}
 homepage            https://github.com/AltanS/collie
 
 checksum.skip       yes
 
+# bun --compile produces a host-arch binary. It does not exec bun at runtime.
+# web-push is a dynamic import(); if compile does not embed it, Web Push stays off.
 depends_build-append \
                     path:bin/bun:bun
-depends_run-append  path:bin/bun:bun
 depends_skip_archcheck-append bun
 
 use_configure       no
 
-# Vite PWA → web/dist. The bridge is TypeScript run by bun; no compile step.
-# Root bun install --production pulls optionalDependencies (web-push).
+# Compile CLI + Vite directly (same two artifacts cli/build.ts swaps).
+# Skip collie build / oxlint on the operator path; oxlint was dropped
+# upstream for low-RAM hosts.
 build {
     ui_info "Building collie web UI (bun)"
     system -W ${worksrcpath}/web "${prefix}/bin/bun install --frozen-lockfile"
     system -W ${worksrcpath}/web "${prefix}/bin/bun run build"
-    if {![file exists ${worksrcpath}/web/dist/index.html]} {
-        return -code error "web/dist/index.html missing after vite build"
-    }
 
-    ui_info "Installing collie runtime deps (bun)"
-    system -W ${worksrcpath} "${prefix}/bin/bun install --frozen-lockfile --production"
-    if {![file exists ${worksrcpath}/node_modules/web-push]} {
-        return -code error "node_modules/web-push missing after bun install"
-    }
-    if {![file exists ${worksrcpath}/node_modules/qrcode-terminal]} {
-        return -code error "node_modules/qrcode-terminal missing after bun install"
-    }
+    ui_info "Installing collie compile deps (bun)"
+    system -W ${worksrcpath} "${prefix}/bin/bun install --frozen-lockfile"
+
+    ui_info "Compiling collie CLI (bun --compile)"
+    xinstall -d ${worksrcpath}/bin
+    system -W ${worksrcpath} \
+        "${prefix}/bin/bun build --compile --target=bun ./cli/main.ts --outfile bin/collie"
 }
 
 destroot {
     set sharedir ${destroot}${prefix}/share/${name}
-    xinstall -d ${sharedir}
-
-    # Layout the bridge expects: share/collie/bridge + share/collie/web/dist
-    # + share/collie/node_modules (web-push), same as a plugin checkout after bun install.
-    copy ${worksrcpath}/bridge ${sharedir}/bridge
+    xinstall -d ${sharedir}/bin
     xinstall -d ${sharedir}/web
+
+    xinstall -m 0755 ${worksrcpath}/bin/collie ${sharedir}/bin/collie
     copy ${worksrcpath}/web/dist ${sharedir}/web/dist
-    copy ${worksrcpath}/node_modules ${sharedir}/node_modules
+    xinstall -m 0644 ${worksrcpath}/herdr-plugin.toml ${sharedir}/
+    # _exec-bridge readFileSyncs this at boot (bridge/index.ts). Not optional.
     xinstall -m 0644 ${worksrcpath}/package.json ${sharedir}/
-    xinstall -d ${sharedir}/scripts
-    foreach f {push-keys.ts push-test.ts qr.ts} {
-        xinstall -m 0644 ${worksrcpath}/scripts/${f} \
-            ${sharedir}/scripts/
-    }
 
-    foreach f [glob -nocomplain ${sharedir}/bridge/*.test.ts \
-                                ${sharedir}/bridge/*/*.test.ts] {
-        file delete ${f}
-    }
+    xinstall -d ${destroot}${prefix}/bin
+    ln -sf ${prefix}/share/${name}/bin/collie \
+        ${destroot}${prefix}/bin/${name}
 
-    xinstall -m 0755 ${filespath}/${name} ${destroot}${prefix}/bin/${name}
-    reinplace s%@@PREFIX@@%${prefix}%g ${destroot}${prefix}/bin/${name}
-    reinplace s%@@NAME@@%${name}%g     ${destroot}${prefix}/bin/${name}
+    xinstall -d ${destroot}${prefix}/etc/${name}
+    xinstall -m 0644 ${worksrcpath}/.env.example \
+        ${destroot}${prefix}/etc/${name}/collie.env.example
 
     xinstall -d ${destroot}${prefix}/share/doc/${name}
     foreach f {README.md LICENSE} {
@@ -81,6 +71,13 @@ destroot {
                 ${destroot}${prefix}/share/doc/${name}/
         }
     }
+
+    foreach plist [list org.macports.${name} local.macports.${name}] {
+        set dst ${sharedir}/${plist}.plist
+        xinstall -m 0644 ${filespath}/${plist}.plist ${dst}
+        reinplace s%@@PREFIX@@%${prefix}%g ${dst}
+        reinplace s%@@NAME@@%${name}%g     ${dst}
+    }
 }
 
 post-destroot {
@@ -88,12 +85,12 @@ post-destroot {
     set launchdir ${prefix}/etc/LaunchDaemons/org.macports.${name}
     set launchfile ${launchdir}/org.macports.${name}.plist
     xinstall -d ${destroot}${launchdir}
-    xinstall -m 644 ${filespath}/org.macports.${name}.plist ${destroot}${launchfile}
+    xinstall -m 0644 ${filespath}/org.macports.${name}.plist ${destroot}${launchfile}
 
     reinplace s%@@PREFIX@@%${prefix}%g ${destroot}${launchfile}
     reinplace s%@@NAME@@%${name}%g     ${destroot}${launchfile}
 
-    xinstall -d -m 755 ${destroot}/Library/LaunchDaemons
+    xinstall -d -m 0755 ${destroot}/Library/LaunchDaemons
     ln -sf ${launchfile} ${destroot}/Library/LaunchDaemons/
     system "chown -R ${install.user}:wheel ${destroot}${prefix}/etc/LaunchDaemons"
 }
@@ -108,6 +105,9 @@ post-activate {
     if {![file exists ${prefix}/var/log/${name}]} {
         xinstall -d ${prefix}/var/log/${name}
     }
+    if {![file exists ${prefix}/etc/${name}]} {
+        xinstall -d ${prefix}/etc/${name}
+    }
 }
 
 # Generate startup notes; install raw plist ourselves.
@@ -117,27 +117,20 @@ startupitem.type        launchd
 notes "
 https://github.com/AltanS/collie
 
-Settings are Collie's own env vars (COLLIE_PORT, HERDR_SOCKET_PATH, …).
-The launchd job does not run as your login user, so set
-HERDR_SOCKET_PATH (and usually HOME) in the plist's EnvironmentVariables:
-
-    /Library/LaunchDaemons/org.macports.${name}.plist
-
     sudo port load ${name}
     sudo port unload ${name}
 
-Bridge binds 127.0.0.1:8787 and serves ${prefix}/share/${name}/web/dist
-plus /api (path is relative to the bridge source, not cwd). Open it locally
-at http://127.0.0.1:8787. External access is not configured by this port.
+Do not run collie start or collie update.
 
-If a reverse proxy or tunnel forwards a public Host, set COLLIE_PUBLIC_HOSTS
-to that hostname (Host validation fails closed). Loopback still works
-without it. COLLIE_ALLOW_ANY_HOST=1 opts out.
+The daemon reads ${prefix}/etc/${name}/.env. Activation copies
+${prefix}/etc/${name}/collie.env.example there only if .env is missing.
 
-Foreground: ${prefix}/bin/${name} bridge
-    ${prefix}/bin/${name} --env-file /path/to/collie.env bridge
-    ${prefix}/bin/${name} --env-file /path/to/collie.env status
-    ${prefix}/bin/${name} --env-file /path/to/collie.env push-keys mailto:you@example.com
+The job is not your login user. Set HERDR_SOCKET_PATH (and usually HOME)
+in the plist or in that .env:
+
+    /Library/LaunchDaemons/org.macports.${name}.plist
+
+http://127.0.0.1:8787  (COLLIE_SKIP_SERVE=1; no tailscale serve)
 "
 
 github.livecheck.regex  {([0-9.]+)}

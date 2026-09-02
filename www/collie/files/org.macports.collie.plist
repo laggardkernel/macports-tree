@@ -6,25 +6,28 @@
     <string>org.macports.@@NAME@@</string>
     <key>EnvironmentVariables</key>
     <dict>
-      <key>COLLIE_HOST</key>
-      <string>127.0.0.1</string>
-      <key>COLLIE_PORT</key>
-      <string>8787</string>
-      <key>COLLIE_SKIP_SERVE</key>
-      <string>1</string>
+      <key>COLLIE_PLUGIN_ROOT</key>
+      <string>@@PREFIX@@/share/@@NAME@@</string>
+      <key>HERDR_PLUGIN_CONFIG_DIR</key>
+      <string>@@PREFIX@@/etc/@@NAME@@</string>
       <key>COLLIE_STATE_DIR</key>
       <string>@@PREFIX@@/var/lib/@@NAME@@</string>
+      <key>COLLIE_SKIP_SERVE</key>
+      <string>1</string>
     </dict>
     <key>ProgramArguments</key>
     <array>
       <string>@@PREFIX@@/bin/@@NAME@@</string>
-      <string>bridge</string>
+      <string>_exec-bridge</string>
     </array>
     <key>RunAtLoad</key>
     <true/>
     <key>KeepAlive</key>
-    <true/>
-    <key>WorkingDirectory</key>
-    <string>@@PREFIX@@/var/lib/@@NAME@@</string>
+    <dict>
+      <key>SuccessfulExit</key>
+      <false/>
+    </dict>
+    <key>ThrottleInterval</key>
+    <integer>5</integer>
   </dict>
 </plist>
