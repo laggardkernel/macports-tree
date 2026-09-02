@@ -1,0 +1,7 @@
+{"_example": "Fill with {\"file\": \"<path>\", \"reason\": \"<why>\"}. Put spec/research files only — no code paths. Run `python3 .trellis/scripts/get_context.py --mode packages` to list available specs. Delete this line once real entries are added."}
+{"file": ".trellis/tasks/09-02-collie-1.2.0/research/helper-vs-1.x-cli.md", "reason": "Do not restore lost --env-file as a required helper"}
+{"file": ".trellis/spec/support-files/launchd-services.md", "reason": "Raw plist + token contract"}
+{"file": ".trellis/tasks/09-02-collie-1.2.0/prd.md", "reason": "acceptance criteria"}
+{"file": ".trellis/tasks/09-02-collie-1.2.0/design.md", "reason": "plugin root and _exec-bridge contract"}
+{"file": ".trellis/spec/portfiles/structure-and-metadata.md", "reason": "noarch vs compiled binary"}
+{"file": ".trellis/tasks/09-02-collie-1.2.0/research/exec-bridge-env.md", "reason": ".env is configDir/.env only"}

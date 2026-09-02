@@ -1,0 +1,8 @@
+{"_example": "Fill with {\"file\": \"<path>\", \"reason\": \"<why>\"}. Put spec/research files only — no code paths. Run `python3 .trellis/scripts/get_context.py --mode packages` to list available specs. Delete this line once real entries are added."}
+{"file": ".trellis/tasks/09-02-collie-1.2.0/research/helper-vs-1.x-cli.md", "reason": "Helper vs 1.x function map"}
+{"file": ".trellis/tasks/09-02-collie-1.2.0/research/exec-bridge-env.md", "reason": "_exec-bridge .env resolution"}
+{"file": ".trellis/spec/guides/cross-layer-thinking-guide.md", "reason": "Portfile destroot plist notes path trace"}
+{"file": ".trellis/tasks/09-02-collie-1.2.0/design.md", "reason": "1.2.0 destroot and plist layout"}
+{"file": ".trellis/spec/portfiles/phases-dependencies-and-variants.md", "reason": "build destroot post-activate rules"}
+{"file": ".trellis/spec/portfiles/structure-and-metadata.md", "reason": "version revision noarch"}
+{"file": ".trellis/spec/support-files/launchd-services.md", "reason": "raw plist token contract"}

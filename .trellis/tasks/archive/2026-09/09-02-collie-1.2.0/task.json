@@ -1,0 +1,28 @@
+{
+  "id": "collie-1.2.0",
+  "name": "collie-1.2.0",
+  "title": "Upgrade collie Portfile 0.36.1 to 1.2.0",
+  "description": "",
+  "status": "completed",
+  "dev_type": null,
+  "scope": null,
+  "package": null,
+  "priority": "P2",
+  "creator": "lk",
+  "assignee": "lk",
+  "createdAt": "2026-09-02",
+  "completedAt": "2026-09-02",
+  "branch": null,
+  "base_branch": "master",
+  "worktree_path": null,
+  "commit": null,
+  "pr_url": null,
+  "subtasks": [],
+  "children": [],
+  "parent": null,
+  "relatedFiles": [],
+  "notes": "",
+  "meta": {
+    "description": "Upgrade www/collie 0.36.1 → 1.2.0 around compiled bin/collie and _exec-bridge."
+  }
+}
