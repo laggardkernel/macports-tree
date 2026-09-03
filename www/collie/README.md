@@ -14,6 +14,13 @@ ${prefix}/share/collie/
   org.macports.collie.plist      # paths filled in
   local.macports.collie.plist    # disabled user-agent reference
 ${prefix}/bin/collie → share/collie/bin/collie
+${prefix}/etc/collie/
+  .env.example
+  commands.toml.example
+  keys.toml.example
+  launchers.toml.example
+  quick-replies.toml.example
+  theme.toml.example
 ```
 
 ```sh
@@ -22,7 +29,16 @@ sudo port unload collie
 ```
 
 Do not run `collie start` (it writes `herdr.collie` and fights this job).
-Do not run `collie update`; use MacPorts.
+Do not run `collie update`, and do not use the phone Updates page
+(Settings → Updates / the top-of-app band). This install is a MacPorts
+tree, not a `versions/` + `current` layout, so self-update refuses.
+Upgrade with `sudo port upgrade collie`.
+
+Optional operator overlays live next to `.env`: `commands.toml`,
+`keys.toml`, `launchers.toml`, `quick-replies.toml`, `theme.toml`.
+Examples are packaged in `${prefix}/etc/collie/`; copy a file to the
+live name only if you want that overlay. Missing files keep the shipped
+catalogs. `launchers.toml` is the `POST /api/launch` allowlist.
 
 | Variable | Where | Value |
 | --- | --- | --- |
