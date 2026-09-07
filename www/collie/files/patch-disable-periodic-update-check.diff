@@ -1,0 +1,36 @@
+--- bridge/index.ts
++++ bridge/index.ts
+@@ -762,8 +762,8 @@ const updateTick = () =>
+ // First check delayed (don't probe mid-boot); then every few hours. unref() so neither timer holds
+ // the process open; both cleared on shutdown.
+ const updateFirstCheck = setTimeout(updateTick, UPDATE_FIRST_DELAY_MS);
+-updateFirstCheck.unref();
++clearTimeout(updateFirstCheck);
+ const updateTimer = setInterval(updateTick, UPDATE_INTERVAL_MS);
+-updateTimer.unref();
++clearInterval(updateTimer);
+ 
+ /**
+--- bridge/server.ts
++++ bridge/server.ts
+@@ -1336,7 +1336,6 @@ export function startServer(opts: {
+         // (the monitor de-dupes concurrent checks). Returns the fresh status the client revalidates on.
+         const denied = guard(req, cfg, "read", pairing);
+         if (denied) return denied;
+-        await updateMonitor.checkRelease();
+         return json(updateMonitor.status(), req.headers.get("accept-encoding"));
+       }
+       if (pathname === "/api/update/snooze" && req.method === "POST") {
+@@ -1369,12 +1368,6 @@ export function startServer(opts: {
+         // (`checkRelease` de-dupes, so a concurrent timer tick or a second tab awaits the one fetch)
+         // and waits a bounded moment for it. Once `latest` is set — success or a settled failure — this
+         // never fires again; a persistently offline network still answers within the bound, unchanged.
+-        if (updateMonitor.status().latest === null) {
+-          await Promise.race([
+-            updateMonitor.checkRelease(),
+-            new Promise<void>((resolve) => setTimeout(resolve, UPDATE_ON_DEMAND_POLL_TIMEOUT_MS)),
+-          ]);
+-        }
+         // ── THE PACK'S HALF (M16/03) ────────────────────────────────────────
+         // The same on-demand shape, one line lower: six hours is the right cadence for a background
+         // fact and the wrong one for a page the operator is looking at, so this read fires ONE
