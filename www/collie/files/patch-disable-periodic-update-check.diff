@@ -1,6 +1,6 @@
 --- bridge/index.ts
 +++ bridge/index.ts
-@@ -828,7 +828,7 @@
+@@ -857,7 +857,7 @@
  // First check delayed (don't probe mid-boot); then every few hours. unref() so neither timer holds
  // the process open; both cleared on shutdown.
  const updateFirstCheck = setTimeout(updateTick, UPDATE_FIRST_DELAY_MS);
@@ -20,7 +20,7 @@
          return json(updateMonitor.status(), req.headers.get("accept-encoding"));
        }
        if (pathname === "/api/update/snooze" && req.method === "POST") {
-@@ -1613,12 +1612,6 @@
+@@ -1620,12 +1619,6 @@
          // (`checkRelease` de-dupes, so a concurrent timer tick or a second tab awaits the one fetch)
          // and waits a bounded moment for it. Once `latest` is set — success or a settled failure — this
          // never fires again; a persistently offline network still answers within the bound, unchanged.
@@ -30,6 +30,6 @@
 -            new Promise<void>((resolve) => setTimeout(resolve, UPDATE_ON_DEMAND_POLL_TIMEOUT_MS)),
 -          ]);
 -        }
-         // ── THE PACK'S HALF (M16/03) ────────────────────────────────────────
+         // ── THE CREW'S HALF (M16/03) ────────────────────────────────────────
          // The same on-demand shape, one line lower: six hours is the right cadence for a background
          // fact and the wrong one for a page the operator is looking at, so this read fires ONE
