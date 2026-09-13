@@ -1,6 +1,6 @@
 --- bridge/index.ts
 +++ bridge/index.ts
-@@ -857,7 +857,7 @@
+@@ -858,7 +858,7 @@
  // First check delayed (don't probe mid-boot); then every few hours. unref() so neither timer holds
  // the process open; both cleared on shutdown.
  const updateFirstCheck = setTimeout(updateTick, UPDATE_FIRST_DELAY_MS);
