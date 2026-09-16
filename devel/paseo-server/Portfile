@@ -1,0 +1,78 @@
+# -*- coding: utf-8; mode: tcl; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*- vim:fenc=utf-8:ft=tcl:et:sw=4:ts=4:sts=4
+
+PortSystem          1.0
+PortGroup           node_venv 1.0
+
+name                paseo-server
+version             0.8.0
+revision            0
+license             Apache-2 Nomirror
+categories          devel www
+maintainers         {@laggardkernel} openmaintainer
+installs_libs       no
+
+description         Headless server daemon and CLI for Paseo AI coding agent orchestrator
+long_description    Paseo is an open-source platform to orchestrate and manage \
+                    multiple AI coding agents (such as Claude Code, Codex, \
+                    GitHub Copilot, OpenCode, and Pi) from a unified interface. \
+                    This port provides the headless server daemon and command-line interface.
+homepage            https://github.com/getpaseo/paseo
+
+npm.rootname        @getpaseo/cli
+distname            cli-${version}
+distfiles           ${distname}.tgz
+checksum.skip       yes
+
+# Rename npm-installed paseo binary to paseo-server so only paseo-server is exposed
+post-build {
+    file rename ${node_venv.workpath_dir}/bin/paseo ${node_venv.workpath_dir}/bin/paseo-server
+}
+
+node_venv.console_scripts \
+                    ${name}
+
+post-destroot {
+    # Raw launchd plist (no need for daemondo wrapper)
+    set launchdir ${prefix}/etc/LaunchDaemons/org.macports.${name}
+    set launchfile ${launchdir}/org.macports.${name}.plist
+    xinstall -d ${destroot}${launchdir}
+    xinstall -m 0644 ${filespath}/org.macports.${name}.plist ${destroot}${launchfile}
+
+    reinplace s%@@PREFIX@@%${prefix}%g ${destroot}${launchfile}
+    reinplace s%@@NAME@@%${name}%g     ${destroot}${launchfile}
+
+    xinstall -d -m 0755 ${destroot}/Library/LaunchDaemons
+    ln -sf ${launchfile} ${destroot}/Library/LaunchDaemons/
+    system "chown -R ${install.user}:wheel ${destroot}${prefix}/etc/LaunchDaemons"
+}
+
+destroot.keepdirs   ${destroot}${prefix}/var/lib/${name}
+
+post-activate {
+    if {![file exists ${prefix}/var/lib/${name}]} {
+        xinstall -d ${prefix}/var/lib/${name}
+    }
+}
+
+# Generate startup notes; install raw plist ourselves.
+startupitem.create      no
+startupitem.type        launchd
+
+notes "
+https://github.com/getpaseo/paseo
+
+To start the system-level daemon (runs as root, home: ${prefix}/var/lib/${name}):
+
+    sudo port load ${name}
+    sudo port unload ${name}
+
+To run or manage the daemon as your local user (home: ~/.paseo):
+
+    ${name} daemon start
+    ${name} daemon status
+    ${name} daemon stop
+
+Configuration file: \$PASEO_HOME/config.json
+Options reference:  https://github.com/getpaseo/paseo#readme
+"
+
