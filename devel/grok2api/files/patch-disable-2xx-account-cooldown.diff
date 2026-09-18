@@ -1,7 +1,7 @@
 diff --git a/backend/internal/application/gateway/quality_retry.go b/backend/internal/application/gateway/quality_retry.go
 --- backend/internal/application/gateway/quality_retry.go
 +++ backend/internal/application/gateway/quality_retry.go
-@@ -425,19 +425,6 @@ func jsonStringEquals(raw json.RawMessage, want string) bool {
+@@ -566,19 +566,6 @@ func jsonStringEquals(raw json.RawMessage, want string) bool {
  }
  
  func (s *Service) applyMissingThinkingPenalty(ctx context.Context, requestID string, credential accountdomain.Credential, cooldown time.Duration) {
@@ -24,7 +24,7 @@ diff --git a/backend/internal/application/gateway/quality_retry.go b/backend/int
 diff --git a/backend/internal/application/gateway/selector.go b/backend/internal/application/gateway/selector.go
 --- backend/internal/application/gateway/selector.go
 +++ backend/internal/application/gateway/selector.go
-@@ -1191,7 +1191,7 @@ func (s *Selector) MarkFailure(ctx context.Context, credential account.Credentia
+@@ -1279,7 +1279,7 @@ func (s *Selector) MarkFailure(ctx context.Context, credential account.Credentia
  // The upstream already returned a successful response header, so failures that
  // preceded this request must not be carried into the new cooldown calculation.
  func (s *Selector) MarkFailureAfterSuccess(ctx context.Context, credential account.Credential, status int, retryAfter time.Duration) error {
@@ -36,7 +36,7 @@ diff --git a/backend/internal/application/gateway/selector.go b/backend/internal
 diff --git a/backend/internal/application/gateway/service.go b/backend/internal/application/gateway/service.go
 --- backend/internal/application/gateway/service.go
 +++ backend/internal/application/gateway/service.go
-@@ -1075,6 +1075,9 @@ func (s *Service) createResponseAt(ctx context.Context, input Input, path string) (*Result, error) {
+@@ -1076,6 +1076,9 @@ func (s *Service) createResponseAt(ctx context.Context, input Input, path string
  				if isUpstreamStreamFailure(errorCode) {
  					status, retryAfter := streamFailureHealthPenalty(errorCode, usage, s.qualityRetryConfig().IdleAccountCooldown)
  					if err := budget.run("account_health", finalizationHealthBudget, func(stageCtx context.Context) error {
