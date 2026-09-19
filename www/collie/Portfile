@@ -3,7 +3,7 @@
 PortSystem          1.0
 PortGroup           github 1.0
 
-github.setup        AltanS collie 1.8.2 v
+github.setup        AltanS collie 1.10.1 v
 revision            0
 github.tarball_from archive
 
@@ -66,6 +66,7 @@ destroot {
     xinstall -d ${destroot}${prefix}/etc/${name}
     foreach f {
         .env.example
+        cache-rules.toml.example
         commands.toml.example
         keys.toml.example
         launchers.toml.example
@@ -137,9 +138,9 @@ Do not run collie start or collie update.
 The daemon reads ${prefix}/etc/${name}/.env. Activation copies
 ${prefix}/etc/${name}/.env.example there only if .env is missing.
 
-Operator overlays (commands, keys, launchers, quick-replies, theme) have
-examples in ${prefix}/etc/${name}/*.toml.example. Copy to the live name
-next to .env only if you want them; they are not created on activate.
+Operator overlays (commands, keys, launchers, quick-replies, theme,
+cache-rules) have examples in ${prefix}/etc/${name}/*.toml.example. Copy to the
+live name next to .env only if you want them; they are not created on activate.
 
 The job is not your login user. Set HERDR_SOCKET_PATH (and usually HOME)
 in the plist or in that .env:

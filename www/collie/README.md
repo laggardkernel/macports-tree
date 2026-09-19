@@ -16,6 +16,7 @@ ${prefix}/share/collie/
 ${prefix}/bin/collie → share/collie/bin/collie
 ${prefix}/etc/collie/
   .env.example
+  cache-rules.toml.example
   commands.toml.example
   keys.toml.example
   launchers.toml.example
@@ -35,10 +36,12 @@ tree, not a `versions/` + `current` layout, so self-update refuses.
 Upgrade with `sudo port upgrade collie`.
 
 Optional operator overlays live next to `.env`: `commands.toml`,
-`keys.toml`, `launchers.toml`, `quick-replies.toml`, `theme.toml`.
+`keys.toml`, `launchers.toml`, `quick-replies.toml`, `theme.toml`,
+`cache-rules.toml`.
 Examples are packaged in `${prefix}/etc/collie/`; copy a file to the
 live name only if you want that overlay. Missing files keep the shipped
-catalogs. `launchers.toml` is the `POST /api/launch` allowlist.
+catalogs. `launchers.toml` is the `POST /api/launch` allowlist;
+`cache-rules.toml` overrides prompt-cache TTLs.
 
 | Variable | Where | Value |
 | --- | --- | --- |
