@@ -5,7 +5,7 @@ PortGroup           golang 1.0
 
 name                sing-box-ref1nd
 if {${subport} eq ${name}} {
-    go.setup        github.com/reF1nd/sing-box 1.14.0-reF1nd.1 v
+    go.setup        github.com/reF1nd/sing-box 1.14.1-reF1nd v
     revision        0
     conflicts       sing-box-ref1nd-devel
 
@@ -13,15 +13,12 @@ if {${subport} eq ${name}} {
     livecheck.regex {refs/tags/v(\d+(\.\d+)*-reF1nd(\.\d+)?)\.tar\.gz}
 }
 subport sing-box-ref1nd-devel {
-    go.setup        github.com/reF1nd/sing-box 1.15.0-alpha.3-reF1nd v
+    go.setup        github.com/reF1nd/sing-box 1.15.0-alpha.6-reF1nd v
     revision        0
     conflicts       sing-box-ref1nd
     livecheck.type  regex
     livecheck.regex {refs/tags/v(\d+(\.\d+){1,}-[^"]+-reF1nd(\.\d+)?)\.tar\.gz}
 }
-# Private x/net linknames fail to link with Go 1.27.
-depends_build-replace port:go port:go-1.26
-go.bin              ${prefix}/bin/go-1.26
 
 categories          net
 maintainers         {@laggardkernel} openmaintainer
@@ -70,7 +67,7 @@ set build_tags {
 }
 build.args          -v -trimpath \
                     -tags "[join ${build_tags} ,]" \
-                    -ldflags '-s -buildid= -X github.com/sagernet/sing-box/constant.Version=${version} -X runtime.godebugDefault=multipathtcp=0,tlssha1=1 -checklinkname=0' \
+                    -ldflags '-s -w -buildid= -X github.com/sagernet/sing-box/constant.Version=${version} -X runtime.godebugDefault=multipathtcp=0,tlssha1=1 -checklinkname=0' \
                     ./cmd/sing-box
 
 destroot {
