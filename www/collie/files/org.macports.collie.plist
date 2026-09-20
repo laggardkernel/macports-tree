@@ -6,6 +6,8 @@
     <string>org.macports.@@NAME@@</string>
     <key>EnvironmentVariables</key>
     <dict>
+      <key>PATH</key>
+      <string>@@PREFIX@@/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
       <key>COLLIE_PLUGIN_ROOT</key>
       <string>@@PREFIX@@/share/@@NAME@@</string>
       <key>HERDR_PLUGIN_CONFIG_DIR</key>

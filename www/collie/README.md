@@ -45,6 +45,7 @@ catalogs. `launchers.toml` is the `POST /api/launch` allowlist;
 
 | Variable | Where | Value |
 | --- | --- | --- |
+| `PATH` | plist | `${prefix}/bin:/usr/bin:/bin:/usr/sbin:/sbin` |
 | `COLLIE_PLUGIN_ROOT` | plist (required) | `${prefix}/share/collie` |
 | `HERDR_PLUGIN_CONFIG_DIR` | plist (required) | `${prefix}/etc/collie` → `.env` |
 | `COLLIE_STATE_DIR` | plist (system job) | `${prefix}/var/lib/collie` |

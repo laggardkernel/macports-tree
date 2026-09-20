@@ -1,6 +1,6 @@
 --- bridge/index.ts
 +++ bridge/index.ts
-@@ -896,7 +896,7 @@
+@@ -903,9 +903,9 @@
  // First check delayed (don't probe mid-boot); then every few hours. unref() so neither timer holds
  // the process open; both cleared on shutdown.
  const updateFirstCheck = setTimeout(updateTick, UPDATE_FIRST_DELAY_MS);
@@ -10,9 +10,11 @@
 -updateTimer.unref();
 +clearInterval(updateTimer);
  
+ /**
+  * What this collie publishes beside its snapshot body when its lead polls it (§19).
 --- bridge/server.ts
 +++ bridge/server.ts
-@@ -1757,7 +1757,6 @@
+@@ -1827,7 +1827,6 @@
          // (the monitor de-dupes concurrent checks). Returns the fresh status the client revalidates on.
          const denied = guard(req, cfg, "read", pairing);
          if (denied) return denied;
@@ -20,7 +22,7 @@
          return json(updateMonitor.status(), req.headers.get("accept-encoding"));
        }
        if (pathname === "/api/update/snooze" && req.method === "POST") {
-@@ -1823,12 +1822,6 @@
+@@ -1893,12 +1892,6 @@
          // (`checkRelease` de-dupes, so a concurrent timer tick or a second tab awaits the one fetch)
          // and waits a bounded moment for it. Once `latest` is set — success or a settled failure — this
          // never fires again; a persistently offline network still answers within the bound, unchanged.

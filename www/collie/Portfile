@@ -3,7 +3,7 @@
 PortSystem          1.0
 PortGroup           github 1.0
 
-github.setup        AltanS collie 1.10.1 v
+github.setup        AltanS collie 1.13.1 v
 revision            0
 github.tarball_from archive
 
@@ -23,11 +23,20 @@ checksum.skip       yes
 # Disable the GitHub tag poll (boot timer or /api/update/check). MacPorts livecheck owns updates.
 patchfiles          patch-disable-periodic-update-check.diff
 
+post-patch {
+    # Prioritize MacPorts git over system Apple git wrapper for workspace Changes view
+    reinplace "s|\"/usr/bin/git\"|\"${prefix}/bin/git\", \"/usr/bin/git\"|" \
+        ${worksrcpath}/bridge/changes.ts
+}
+
 # bun --compile produces a host-arch binary. It does not exec bun at runtime.
 # web-push is a dynamic import(); if compile does not embed it, Web Push stays off.
 depends_build-append \
                     path:bin/bun:bun
 depends_skip_archcheck-append bun
+
+# The Changes view (1.13+) invokes git to inspect uncommitted workspace changes
+depends_run-append  path:bin/git:git
 
 use_configure       no
 
