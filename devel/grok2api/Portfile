@@ -15,7 +15,7 @@ if {${subport} eq ${name}} {
     github.livecheck.regex  {v?(\d+(?:\.\d+)+(-.+)?)}
 }
 subport ${name}-devel {
-    go.setup        github.com/chenyme/grok2api 906b9493b099d192381c698d4e320fafeccb851c
+    go.setup        github.com/chenyme/grok2api 7c889a960e2638341b4dae9a5c81af0e0f38c87f
     version         [string range ${github.version} 0 6]
     revision        0
     conflicts       ${name}

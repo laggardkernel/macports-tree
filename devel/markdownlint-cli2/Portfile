@@ -5,7 +5,7 @@ PortGroup           github 1.0
 PortGroup           node_venv 1.0
 
 name                markdownlint-cli2
-version             0.23.2
+version             0.23.3
 revision            0
 license             MIT Nomirror
 platforms           darwin

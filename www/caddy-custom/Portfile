@@ -4,8 +4,8 @@ PortSystem          1.0
 PortGroup           golang 1.0
 
 name                caddy-custom
-go.setup            github.com/caddyserver/caddy 2.11.4 v
-revision            1
+go.setup            github.com/caddyserver/caddy 2.11.7 v
+revision            0
 categories          www
 license             Apache-2 Nomirror
 maintainers         {@laggardkernel} openmaintainer
@@ -15,7 +15,7 @@ long_description    ${description}
 homepage            https://caddyserver.com/
 
 set orig_name       caddy
-set xcaddy_version  0.4.5
+set xcaddy_version  0.4.7
 set xcaddy_distfile v${xcaddy_version}${extract.suffix}
 set main_distfile   ${distfiles}
 

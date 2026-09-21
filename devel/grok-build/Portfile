@@ -8,7 +8,7 @@ PortGroup           cargo 1.0
 # - 'version' concatenates the release version in
 #   crates/codegen/xai-grok-version/Cargo.toml and the Git snapshot commit.
 # - 'commit' is derived from 'version'.
-github.setup        xai-org grok-build 1.0.38-4247f66
+github.setup        xai-org grok-build 1.0.45-97f190f
 name                grok-build
 revision            0
 
