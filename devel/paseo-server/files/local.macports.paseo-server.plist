@@ -15,8 +15,7 @@
   <array>
     <string>@@PREFIX@@/bin/@@NAME@@</string>
     <string>daemon</string>
-    <string>start</string>
-    <string>--foreground</string>
+    <string>run</string>
   </array>
   <key>WorkingDirectory</key>
   <string>@@PREFIX@@/var/lib/@@NAME@@</string>

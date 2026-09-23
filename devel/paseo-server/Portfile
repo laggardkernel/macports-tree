@@ -4,7 +4,7 @@ PortSystem          1.0
 PortGroup           node_venv 1.0
 
 name                paseo-server
-version             0.8.0
+version             0.9.2
 revision            0
 license             Apache-2 Nomirror
 categories          devel www

@@ -13,8 +13,7 @@
         <array>
             <string>@@PREFIX@@/bin/@@NAME@@</string>
             <string>daemon</string>
-            <string>start</string>
-            <string>--foreground</string>
+            <string>run</string>
             <string>--home</string>
             <string>@@PREFIX@@/var/lib/@@NAME@@</string>
         </array>
