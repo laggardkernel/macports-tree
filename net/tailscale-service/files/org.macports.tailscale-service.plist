@@ -8,10 +8,10 @@
         <array>
             <string>@@PREFIX@@/bin/tailscaled</string>
             <string>--no-logs-no-support</string>
+            <!-- <string>--port</string> -->
+            <!-- <string>41641</string> -->
             <string>--socks5-server</string>
-            <string>127.0.0.1:18100</string>
-            <string>--outbound-http-proxy-listen</string>
-            <string>127.0.0.1:18100</string>
+            <string>127.0.0.1:41620</string>
         </array>
         <key>RunAtLoad</key>
         <true/>
