@@ -23,6 +23,10 @@ distname            cli-${version}
 distfiles           ${distname}.tgz
 checksum.skip       yes
 
+livecheck.type      regex
+livecheck.url       ${homepage}/releases/latest
+livecheck.regex     {releases/tag/v?([0-9.]+)"}
+
 # Rename npm-installed paseo binary to paseo-server so only paseo-server is exposed
 post-build {
     file rename ${node_venv.workpath_dir}/bin/paseo ${node_venv.workpath_dir}/bin/paseo-server
