@@ -10,6 +10,8 @@ Load the standard or local PortGroup that owns the language/toolchain behavior, 
 
 Before clearing a phase with `build {}` or replacing a command, inspect the loaded PortGroup’s defaults and comments. `node_venv-1.0.tcl` explicitly restores the build procedure changed by the upstream npm PortGroup; accidental phase replacement can bypass that contract.
 
+`node_venv 1.0` loads npm 1.0, which assumes a registry `.tgz` and sets `extract.only` empty. A git-archive consumer must restore extract after both PortGroups (`extract.suffix .tar.gz` and `extract.only [portextract::disttagclean $distfiles]`), then replace `build.cmd` with a custom `build {}` while leaving destroot to `node_venv`. `www/unblock-netease-music/Portfile` and `devel/paseo-server/Portfile` do this. Paseo packs workspace tgzs and `npm install --global --prefix=${node_venv.workpath_dir}`; do not `npm install` the GitHub archive distfile.
+
 ## Dependencies
 
 Use the dependency class that matches when the tool or library is required:
