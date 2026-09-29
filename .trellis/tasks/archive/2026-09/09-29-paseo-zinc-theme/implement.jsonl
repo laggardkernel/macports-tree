@@ -1,0 +1,4 @@
+{"file": ".trellis/spec/portfiles/structure-and-metadata.md", "reason": "github.setup, revision, livecheck, name vs repo"}
+{"file": ".trellis/spec/portfiles/phases-dependencies-and-variants.md", "reason": "patch/build/destroot vs node_venv defaults"}
+{"file": ".trellis/spec/support-files/scripts-patches-and-assets.md", "reason": "patchfiles naming and apply"}
+{"file": ".trellis/spec/guides/cross-layer-thinking-guide.md", "reason": "source through destroot to runtime binary"}
