@@ -1,11 +1,14 @@
 # -*- coding: utf-8; mode: tcl; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*- vim:fenc=utf-8:ft=tcl:et:sw=4:ts=4:sts=4
 
 PortSystem          1.0
+PortGroup           github 1.0
 PortGroup           node_venv 1.0
 
 name                paseo-server
-version             0.9.2
-revision            0
+github.setup        getpaseo paseo 0.10.1 v
+revision            1
+github.tarball_from archive
+
 license             Apache-2 Nomirror
 categories          devel www
 maintainers         {@laggardkernel} openmaintainer
@@ -16,19 +19,58 @@ long_description    Paseo is an open-source platform to orchestrate and manage \
                     multiple AI coding agents (such as Claude Code, Codex, \
                     GitHub Copilot, OpenCode, and Pi) from a unified interface. \
                     This port provides the headless server daemon and command-line interface.
-homepage            https://github.com/getpaseo/paseo
 
-npm.rootname        @getpaseo/cli
-distname            cli-${version}
-distfiles           ${distname}.tgz
+# npm 1.0 (via node_venv) disables extract and assumes a registry tgz.
+extract.suffix      .tar.gz
+extract.only        [portextract::disttagclean $distfiles]
 checksum.skip       yes
+
+# Unistyles System follows the `dark` slot; make that slot Zinc. Explicit Zinc stays selectable.
+patchfiles          patch-dark-theme-zinc.diff
 
 livecheck.type      regex
 livecheck.url       ${homepage}/releases/latest
 livecheck.regex     {releases/tag/v?([0-9.]+)"}
 
-# Rename npm-installed paseo binary to paseo-server so only paseo-server is exposed
-post-build {
+# Archive has no .git; lefthook prepare would fail (same as upstream Docker).
+post-patch {
+    reinplace {/"prepare": "lefthook install --force",/d} ${worksrcpath}/package.json
+}
+
+# Build from the monorepo like docker/base/Dockerfile, then install packed workspaces
+# into the node_venv prefix. Default node_venv build.cmd would npm-install the distfile.
+build {
+    set packs ${workpath}/paseo-packs
+    file mkdir ${packs}
+    file mkdir ${node_venv.workpath_dir}
+    set npm "env ONNXRUNTIME_NODE_INSTALL=skip ${prefix}/bin/npm"
+
+    ui_info "npm ci"
+    system -W ${worksrcpath} \
+        "${npm} ci"
+
+    ui_info "npm pack workspaces"
+    system -W ${worksrcpath} \
+        "${prefix}/bin/npm pack \
+            --workspace=@getpaseo/highlight \
+            --workspace=@getpaseo/relay \
+            --workspace=@getpaseo/protocol \
+            --workspace=@getpaseo/client \
+            --workspace=@getpaseo/plugin \
+            --workspace=@getpaseo/server \
+            --workspace=@getpaseo/cli \
+            --pack-destination=${packs}"
+
+    set tgzs [glob ${packs}/*.tgz]
+    ui_info "npm install packed workspaces"
+    system "${npm} install --global \
+        --prefix=${node_venv.workpath_dir} ${tgzs}"
+
+    set webui ${node_venv.workpath_dir}/lib/node_modules/@getpaseo/server/dist/server/web-ui/index.html
+    if {![file exists ${webui}]} {
+        return -code error "daemon web UI missing after pack/install: ${webui}"
+    }
+
     file rename ${node_venv.workpath_dir}/bin/paseo ${node_venv.workpath_dir}/bin/paseo-server
 }
 
@@ -79,4 +121,3 @@ To run or manage the daemon as your local user (home: ~/.paseo):
 Configuration file: \$PASEO_HOME/config.json
 Options reference:  https://github.com/getpaseo/paseo#readme
 "
-
