@@ -9,15 +9,15 @@ name            tmux-custom
 # Availability.h
 legacysupport.newest_darwin_requires_legacy 8
 
-github.setup    tmux tmux 3.7c
+github.setup    tmux tmux 3.8
 if {${subport} eq ${name}} {
     revision        0
     conflicts       tmux-devel
     github.livecheck.regex {([0-9.]+[a-z]?)}
 }
 subport tmux-devel-custom {
-    github.setup    tmux tmux d1fedcc9a0e98dbad57f92f923db46c6f4b6e893
-    version         20261006-[string range ${github.version} 0 6]
+    github.setup    tmux tmux e1b55d504cab5c11e8e7d432b1b52dd94cc6d1f0
+    version         20261018-[string range ${github.version} 0 6]
     revision        0
     conflicts       tmux
 
