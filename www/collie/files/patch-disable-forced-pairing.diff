@@ -1,0 +1,22 @@
+--- bridge/pairing.ts
++++ bridge/pairing.ts
+@@ -713,7 +713,7 @@
+    * which every gated request asks.
+    */
+   enforced(): boolean {
+-    return true;
++    return false;
+   }
+ 
+   /**
+--- bridge/server.ts
++++ bridge/server.ts
+@@ -1126,7 +1126,7 @@
+   const pairingGate: PairingGate | undefined =
+     pairing === undefined
+       ? undefined
+-      : browserPairingGate(pairing, localCredential, (req) => server.requestIP(req)?.address, cfg.host);
++      : undefined;
+   const folders = opts.folders;
+   const worktreeReceipts = opts.worktreeReceipts ?? memoryWorktreeReceipts();
+   const worktreeBases = opts.worktreeBases ?? memoryWorktreeBases();

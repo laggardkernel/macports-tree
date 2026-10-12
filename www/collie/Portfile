@@ -3,7 +3,7 @@
 PortSystem          1.0
 PortGroup           github 1.0
 
-github.setup        AltanS collie 1.16.2 v
+github.setup        AltanS collie 1.20.0 v
 revision            0
 github.tarball_from archive
 
@@ -21,7 +21,9 @@ homepage            https://github.com/AltanS/collie
 checksum.skip       yes
 
 # Disable the GitHub tag poll (boot timer or /api/update/check). MacPorts livecheck owns updates.
-patchfiles          patch-disable-periodic-update-check.diff
+# Pairing is always-on since 1.18; this install is already tailnet-gated.
+patchfiles          patch-disable-periodic-update-check.diff \
+                    patch-disable-forced-pairing.diff
 
 post-patch {
     # Prioritize MacPorts git over system Apple git wrapper for workspace Changes view

@@ -16,7 +16,7 @@
 +++ bridge/server.ts
 @@ -1854,7 +1854,6 @@
          // (the monitor de-dupes concurrent checks). Returns the fresh status the client revalidates on.
-         const denied = guard(req, cfg, "read", pairing);
+         const denied = guard(req, cfg, "read", pairingGate);
          if (denied) return denied;
 -        await updateMonitor.checkRelease();
          return json(updateMonitor.status(), req.headers.get("accept-encoding"));
