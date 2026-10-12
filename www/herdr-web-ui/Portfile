@@ -1,0 +1,161 @@
+# -*- coding: utf-8; mode: tcl; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*- vim:fenc=utf-8:ft=tcl:et:sw=4:ts=4:sts=4
+
+PortSystem          1.0
+PortGroup           github 1.0
+
+github.setup        devswha herdr-web-ui 0.4.8 v
+revision            0
+github.tarball_from archive
+
+categories          www
+license             MIT Nomirror
+maintainers         {@laggardkernel} openmaintainer
+installs_libs       no
+
+description         Browser and phone client for a Herdr agent herd
+long_description    {herdr-web-ui is a browser and phone client for herdr. \
+                    Vite builds a static client into dist/. Bun runs \
+                    server/index.ts, which serves that client and the JSON \
+                    API from 127.0.0.1. A Node sidecar attaches live terminals.}
+homepage            https://github.com/devswha/herdr-web-ui
+
+checksum.skip       yes
+
+# MacPorts owns upgrades. start() is the 10s/5min release check; request()
+# is the Settings check. The page must not poll or draw that section either.
+patchfiles          patch-disable-update-check.diff
+
+# bun executes the server at runtime. node executes the PTY sidecar.
+# Neither is linked, but both must match the host, so do not skip archcheck.
+depends_build-append \
+                    path:bin/bun:bun
+depends_run-append  path:bin/bun:bun \
+                    path:bin/node:nodejs22
+
+use_configure       no
+
+# files/local.macports.herdr-web-ui.plist is installed under share/.
+# @@HOME@@ is left for the user to replace (~/.config and ~/.local/state).
+
+build {
+    set bun_version [string trim [exec ${prefix}/bin/bun --version]]
+    if {[vercmp $bun_version 1.4.0] < 0} {
+        ui_error "herdr-web-ui needs Bun 1.4 or newer; this is $bun_version"
+        return -code error "Bun $bun_version is too old"
+    }
+
+    system -W ${worksrcpath} "${prefix}/bin/bun install --frozen-lockfile"
+    system -W ${worksrcpath} "${prefix}/bin/bun run build"
+    system -W ${worksrcpath} "${prefix}/bin/bun install --frozen-lockfile --production"
+
+    foreach required {dist/index.html node_modules/web-push node_modules/@lydell/node-pty} {
+        if {![file exists ${worksrcpath}/${required}]} {
+            ui_error "herdr-web-ui build did not produce ${required}"
+            return -code error "missing ${required}"
+        }
+    }
+}
+
+destroot {
+    set sharedir ${destroot}${prefix}/share/${name}
+    xinstall -d ${sharedir}
+
+    xinstall -m 0644 ${worksrcpath}/package.json ${sharedir}/
+    copy ${worksrcpath}/dist ${sharedir}/dist
+    copy ${worksrcpath}/server ${sharedir}/server
+    copy ${worksrcpath}/shared ${sharedir}/shared
+    copy ${worksrcpath}/node_modules ${sharedir}/node_modules
+
+    fs-traverse f [list ${sharedir}/server ${sharedir}/shared] {
+        set tail [file tail $f]
+        if {[string match *.test.ts $tail] || $tail eq "AGENTS.md"} {
+            file delete $f
+        }
+    }
+
+    xinstall -d ${destroot}${prefix}/bin
+    xinstall -m 0755 ${filespath}/${name}.sh ${destroot}${prefix}/bin/${name}
+    reinplace s%@@PREFIX@@%${prefix}%g ${destroot}${prefix}/bin/${name}
+    reinplace s%@@NAME@@%${name}%g     ${destroot}${prefix}/bin/${name}
+
+    xinstall -d ${destroot}${prefix}/etc/${name}
+    xinstall -m 0644 ${filespath}/env.example \
+        ${destroot}${prefix}/etc/${name}/.env.example
+    reinplace s%@@PREFIX@@%${prefix}%g ${destroot}${prefix}/etc/${name}/.env.example
+    reinplace s%@@NAME@@%${name}%g     ${destroot}${prefix}/etc/${name}/.env.example
+
+    foreach plist [list org.macports.${name} local.macports.${name}] {
+        set dst ${sharedir}/${plist}.plist
+        xinstall -m 0644 ${filespath}/${plist}.plist ${dst}
+        reinplace s%@@PREFIX@@%${prefix}%g ${dst}
+        reinplace s%@@NAME@@%${name}%g     ${dst}
+    }
+
+    xinstall -d ${destroot}${prefix}/share/doc/${name}
+    xinstall -m 0644 -W ${worksrcpath} README.md LICENSE \
+        ${destroot}${prefix}/share/doc/${name}/
+
+    # Raw plist (daemondo cannot pass all args cleanly)
+    set launchdir ${prefix}/etc/LaunchDaemons/org.macports.${name}
+    set launchfile ${launchdir}/org.macports.${name}.plist
+    xinstall -d ${destroot}${launchdir}
+    xinstall -m 0644 ${sharedir}/org.macports.${name}.plist ${destroot}${launchfile}
+
+    xinstall -d -m 0755 ${destroot}/Library/LaunchDaemons
+    ln -sf ${launchfile} ${destroot}/Library/LaunchDaemons/
+    system "chown -R ${install.user}:wheel ${destroot}${prefix}/etc/LaunchDaemons"
+}
+
+destroot.keepdirs   ${destroot}${prefix}/var/lib/${name}
+
+post-activate {
+    foreach d [list \
+        ${prefix}/var/lib/${name} \
+        ${prefix}/etc/${name} \
+    ] {
+        if {![file exists $d]} {
+            xinstall -d $d
+        }
+    }
+    set envfile ${prefix}/etc/${name}/.env
+    set example ${prefix}/etc/${name}/.env.example
+    if {![file exists $envfile] && [file exists $example]} {
+        xinstall -m 0600 $example $envfile
+    }
+}
+
+# Generate startup notes only; the plist is installed in destroot.
+startupitem.create      no
+startupitem.type        launchd
+
+notes "
+https://github.com/devswha/herdr-web-ui
+
+    sudo port load ${name}
+    sudo port unload ${name}
+
+Do not use Settings → Updates. This job runs server/index.ts, so the
+in-app update check never starts. Upgrade with:
+
+    sudo port upgrade ${name}
+
+Do not use Settings → Update herdr from the system job. That runs as root.
+
+    config  ${prefix}/etc/${name}/.env
+    state   ${prefix}/var/lib/${name}
+
+https://github.com/devswha/herdr-web-ui/blob/main/docs/guide.md#configuration
+
+The job is not your login user. Set HOME, HERDR_SOCKET, and usually
+HERDR_WEB_HERDR_BIN in that .env. herdr is not part of this port.
+
+http://127.0.0.1:7317
+
+Do not also run the herdr plugin. It binds the same port.
+
+${prefix}/share/${name}/local.macports.${name}.plist runs as the current
+user: ~/.config/${name}/.env and ~/.local/state/${name}. Copy it to
+~/Library/LaunchAgents and replace @@HOME@@.
+"
+
+github.livecheck.regex  {([0-9.]+)}

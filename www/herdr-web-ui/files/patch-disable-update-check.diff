@@ -1,0 +1,39 @@
+--- server/updater.ts
++++ server/updater.ts
+@@ -190,6 +190,7 @@
+   }
+ 
+   start() {
++    return;
+     // One check per supervisor, independent of tabs. No network calls in createServer tests.
+     this.initialTimer = setTimeout(() => void this.request("check"), 10_000);
+     this.timer = setInterval(() => void this.request("check"), 5 * 60_000);
+@@ -255,6 +256,7 @@
+   }
+ 
+   async request(command: UpdateCommand): Promise<void> {
++    return;
+     if (this.busy || !this.status.managed || this.controller.signal.aborted) return;
+     this.busy = true;
+     let stage: string | null = null;
+--- src/App.tsx
++++ src/App.tsx
+@@ -213,7 +213,7 @@
+     pairedFromAddress.current = true;
+     pairDevice(pairCode, deviceLabel(navigator.userAgent, navigator.maxTouchPoints ?? 0)).then(() => loadHealth()).catch(() => { /* the gate, if any, reports it */ });
+   }, [locked, pairCode, auth]); // eslint-disable-line react-hooks/exhaustive-deps
+-  const updates = useUpdates(locked === false);
++  const updates = useUpdates(false);
+   const [selectedPaneId, setSelectedPaneId] = useState<string | null>(() => {
+     if (initialLink?.pane) return initialLink.pane;
+     // a link to a workspace opens the pane its row opens, once the roster is in (below)
+--- src/components/UpdateControls.tsx
++++ src/components/UpdateControls.tsx
+@@ -76,6 +76,7 @@
+ }
+ 
+ export function UpdateControls({ updates, bridgesFollow = false }: { updates: UpdatesModel; bridgesFollow?: boolean }) {
++  return null;
+   const t = useT();
+   const { status, error, busy, needsReload, notes, installed, request } = updates;
+   const locale = useLocale();
