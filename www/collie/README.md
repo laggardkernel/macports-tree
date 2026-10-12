@@ -56,6 +56,7 @@ the first two cannot live only in the file. A login-user LaunchAgent can omit
 `COLLIE_STATE_DIR` (default `~/.local/state/collie`).
 
 `${prefix}/share/collie/local.macports.collie.plist` is a disabled user-agent
-reference with prefix paths filled in. It is not loaded into
-`~/Library/LaunchAgents`. The live system job is
+reference with prefix paths filled in. Copy it to `~/Library/LaunchAgents`
+and load it yourself to run as the current user instead of root. The live
+system job is
 `${prefix}/etc/LaunchDaemons/org.macports.collie/org.macports.collie.plist`.

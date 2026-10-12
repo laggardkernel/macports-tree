@@ -109,10 +109,8 @@ post-destroot {
     set launchdir ${prefix}/etc/LaunchDaemons/org.macports.${name}
     set launchfile ${launchdir}/org.macports.${name}.plist
     xinstall -d ${destroot}${launchdir}
-    xinstall -m 0644 ${filespath}/org.macports.${name}.plist ${destroot}${launchfile}
-
-    reinplace s%@@PREFIX@@%${prefix}%g ${destroot}${launchfile}
-    reinplace s%@@NAME@@%${name}%g     ${destroot}${launchfile}
+    xinstall -m 0644 ${destroot}${prefix}/share/${name}/org.macports.${name}.plist \
+        ${destroot}${launchfile}
 
     xinstall -d -m 0755 ${destroot}/Library/LaunchDaemons
     ln -sf ${launchfile} ${destroot}/Library/LaunchDaemons/
@@ -159,6 +157,11 @@ in the plist or in that .env:
     /Library/LaunchDaemons/org.macports.${name}.plist
 
 http://127.0.0.1:8787  (COLLIE_SKIP_SERVE=1; no tailscale serve)
+
+${prefix}/share/${name}/local.macports.${name}.plist is a disabled user
+LaunchAgent reference with prefix paths filled in. Copy it to
+~/Library/LaunchAgents and load it yourself if you want the service to
+run as the current user instead of root.
 "
 
 github.livecheck.regex  {([0-9.]+)}

@@ -78,14 +78,20 @@ node_venv.console_scripts \
                     ${name}
 
 post-destroot {
+    set sharedir ${destroot}${prefix}/share/${name}
+    xinstall -d ${sharedir}
+    foreach plist [list org.macports.${name} local.macports.${name}] {
+        set dst ${sharedir}/${plist}.plist
+        xinstall -m 0644 ${filespath}/${plist}.plist ${dst}
+        reinplace s%@@PREFIX@@%${prefix}%g ${dst}
+        reinplace s%@@NAME@@%${name}%g     ${dst}
+    }
+
     # Raw launchd plist (no need for daemondo wrapper)
     set launchdir ${prefix}/etc/LaunchDaemons/org.macports.${name}
     set launchfile ${launchdir}/org.macports.${name}.plist
     xinstall -d ${destroot}${launchdir}
-    xinstall -m 0644 ${filespath}/org.macports.${name}.plist ${destroot}${launchfile}
-
-    reinplace s%@@PREFIX@@%${prefix}%g ${destroot}${launchfile}
-    reinplace s%@@NAME@@%${name}%g     ${destroot}${launchfile}
+    xinstall -m 0644 ${sharedir}/org.macports.${name}.plist ${destroot}${launchfile}
 
     xinstall -d -m 0755 ${destroot}/Library/LaunchDaemons
     ln -sf ${launchfile} ${destroot}/Library/LaunchDaemons/
@@ -120,4 +126,8 @@ To run or manage the daemon as your local user (home: ~/.paseo):
 
 Configuration file: \$PASEO_HOME/config.json
 Options reference:  https://github.com/getpaseo/paseo#readme
+
+${prefix}/share/${name}/local.macports.${name}.plist is a disabled user
+LaunchAgent reference. Copy it to ~/Library/LaunchAgents and load it
+yourself if you want the service to run as the current user instead of root.
 "
