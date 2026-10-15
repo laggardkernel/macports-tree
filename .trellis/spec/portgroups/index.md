@@ -14,7 +14,7 @@ Use this layer for `_resources/port1.0/group/*.tcl` and for Portfiles that consu
 | Group | Responsibility | Current consumers |
 | --- | --- | --- |
 | `venv 1.0` | Build/install a Python virtual environment under `${prefix}/libexec/${name}` and expose console scripts | `net/you-get`, `sysutils/rime-wanxiang-update` |
-| `node_venv 1.0` | Build/install a global npm layout under `${prefix}/libexec/${name}` and expose console scripts | `devel/markdownlint-cli`, `devel/paseo-server`, `www/unblock-netease-music` |
+| `node_venv 1.0` | Build/install a global npm layout under `${prefix}/libexec/${name}` and expose console scripts | `devel/paseo-server`, `www/unblock-netease-music` |
 | `ruby_venv 1.0` | Build/install a gem-owned runtime under `${prefix}/libexec/${name}` | `sysutils/lunchy` |
 | `lkutil 1.0` | Generate environment-setting executable wrappers | `sysutils/lunchy` |
 

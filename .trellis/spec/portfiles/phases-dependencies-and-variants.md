@@ -5,7 +5,7 @@
 Load the standard or local PortGroup that owns the language/toolchain behavior, then override only what this package needs. Examples:
 
 - `net/you-get/Portfile` lets `python 1.0` plus local `venv 1.0` create the isolated runtime and only adds completions in `post-destroot`.
-- `devel/markdownlint-cli/Portfile` supplies package metadata and lets local `node_venv 1.0` own installation.
+- `devel/paseo-server/Portfile` supplies package metadata and lets local `node_venv 1.0` own installation.
 - `www/caddy-custom/Portfile` overrides Go build and destroot behavior because xcaddy builds a customized binary.
 
 Before clearing a phase with `build {}` or replacing a command, inspect the loaded PortGroup’s defaults and comments. `node_venv-1.0.tcl` explicitly restores the build procedure changed by the upstream npm PortGroup; accidental phase replacement can bypass that contract.
