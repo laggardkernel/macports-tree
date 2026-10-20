@@ -1,13 +1,13 @@
 diff --git a/backend/internal/application/gateway/quality_retry.go b/backend/internal/application/gateway/quality_retry.go
 --- backend/internal/application/gateway/quality_retry.go
 +++ backend/internal/application/gateway/quality_retry.go
-@@ -566,19 +566,6 @@ func jsonStringEquals(raw json.RawMessage, want string) bool {
+@@ -579,19 +579,6 @@ func jsonStringEquals(raw json.RawMessage, want string) bool {
  }
  
- func (s *Service) applyMissingThinkingPenalty(ctx context.Context, requestID string, credential accountdomain.Credential, cooldown time.Duration) {
+ func (s *Service) applyMissingThinkingPenalty(ctx context.Context, requestID string, credential accountdomain.Credential, cooldown time.Duration, autoDisable bool) {
 -	writeCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), finalizationTimeout)
 -	defer cancel()
--	action, err := s.selector.markMissingThinking(writeCtx, credential, cooldown)
+-	action, err := s.selector.markMissingThinking(writeCtx, credential, cooldown, autoDisable)
 -	if err != nil {
 -		s.logger.Error("quality_degraded_penalty_failed", "request_id", requestID, "account_id", credential.ID, "action", action, "error", err)
 -		return

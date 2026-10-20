@@ -5,7 +5,7 @@ PortGroup           golang 1.0
 
 name                grok2api
 if {${subport} eq ${name}} {
-    go.setup        github.com/chenyme/grok2api 3.1.6 v
+    go.setup        github.com/chenyme/grok2api 3.1.7 v
     revision        0
     conflicts       ${name}-devel
 
@@ -15,7 +15,7 @@ if {${subport} eq ${name}} {
     github.livecheck.regex  {v?(\d+(?:\.\d+)+(-.+)?)}
 }
 subport ${name}-devel {
-    go.setup        github.com/chenyme/grok2api 7c889a960e2638341b4dae9a5c81af0e0f38c87f
+    go.setup        github.com/chenyme/grok2api e03cacb9d142e16d5a419fbf40efbd8f1b0cc819
     version         [string range ${github.version} 0 6]
     revision        0
     conflicts       ${name}
