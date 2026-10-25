@@ -4,7 +4,7 @@ PortSystem          1.0
 PortGroup           golang 1.0
 
 name                grok2api
-go.setup            github.com/chenyme/grok2api 3.1.7 v
+go.setup            github.com/chenyme/grok2api 3.1.8 v
 revision            0
 
 categories          devel www

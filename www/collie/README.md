@@ -21,6 +21,7 @@ ${prefix}/etc/collie/
   keys.toml.example
   launchers.toml.example
   quick-replies.toml.example
+  spaces.toml.example
   theme.toml.example
 ```
 
@@ -36,8 +37,8 @@ tree, not a `versions/` + `current` layout, so self-update refuses.
 Upgrade with `sudo port upgrade collie`.
 
 Optional operator overlays live next to `.env`: `commands.toml`,
-`keys.toml`, `launchers.toml`, `quick-replies.toml`, `theme.toml`,
-`cache-rules.toml`.
+`keys.toml`, `launchers.toml`, `quick-replies.toml`, `spaces.toml`,
+`theme.toml`, `cache-rules.toml`.
 Examples are packaged in `${prefix}/etc/collie/`; copy a file to the
 live name only if you want that overlay. Missing files keep the shipped
 catalogs. `launchers.toml` is the `POST /api/launch` allowlist;
