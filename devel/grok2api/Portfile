@@ -4,30 +4,8 @@ PortSystem          1.0
 PortGroup           golang 1.0
 
 name                grok2api
-if {${subport} eq ${name}} {
-    go.setup        github.com/chenyme/grok2api 3.1.7 v
-    revision        0
-    conflicts       ${name}-devel
-
-    # Suppress account health changes after 2xx responses; keep non-2xx handling.
-    patchfiles      patch-disable-2xx-account-cooldown.diff
-
-    github.livecheck.regex  {v?(\d+(?:\.\d+)+(-.+)?)}
-}
-subport ${name}-devel {
-    go.setup        github.com/chenyme/grok2api e03cacb9d142e16d5a419fbf40efbd8f1b0cc819
-    version         [string range ${github.version} 0 6]
-    revision        0
-    conflicts       ${name}
-
-    # Suppress account health changes after 2xx responses; keep non-2xx handling.
-    patchfiles      patch-disable-2xx-account-cooldown.diff
-
-    # git ls-remote returns a 40-digit SHA; compare against go.setup, not version.
-    livecheck.type      git
-    livecheck.url       ${git.url}
-    livecheck.version   ${github.version}
-}
+go.setup            github.com/chenyme/grok2api 3.1.7 v
+revision            0
 
 categories          devel www
 license             MIT Nomirror
@@ -41,13 +19,14 @@ long_description    Grok2API is a Go-based Grok API gateway with a built-in Reac
                     exposes OpenAI- and Anthropic-style APIs, and provides one place \
                     to manage model routes, client keys, quotas, media, audits, and \
                     egress proxies.
-if {${subport} ne ${name}} {
-    long_description-append \
-                    This devel subport tracks the latest commit on GitHub main.
-}
 homepage            https://github.com/chenyme/grok2api
 
 checksum.skip       yes
+
+# Suppress account health changes after 2xx responses; keep non-2xx handling.
+patchfiles          patch-disable-2xx-account-cooldown.diff
+
+github.livecheck.regex  {v?(\d+(?:\.\d+)+(-.+)?)}
 
 # Frontend: React/Vite via pnpm (Node 22 pulled in by pnpm port).
 # Do not use Corepack; MacPorts node ports do not expose a usable corepack wrapper.
@@ -107,14 +86,14 @@ destroot {
 
 post-destroot {
     # Raw plist (daemondo cannot pass all args cleanly)
-    set launchdir ${prefix}/etc/LaunchDaemons/org.macports.${subport}
-    set launchfile ${launchdir}/org.macports.${subport}.plist
+    set launchdir ${prefix}/etc/LaunchDaemons/org.macports.${name}
+    set launchfile ${launchdir}/org.macports.${name}.plist
     xinstall -d ${destroot}${launchdir}
     xinstall -m 644 ${filespath}/org.macports.${name}.plist ${destroot}${launchfile}
 
     reinplace s%@@PREFIX@@%${prefix}%g    ${destroot}${launchfile}
     reinplace s%@@ORIG_NAME@@%${name}%g   ${destroot}${launchfile}
-    reinplace s%@@NAME@@%${subport}%g     ${destroot}${launchfile}
+    reinplace s%@@NAME@@%${name}%g        ${destroot}${launchfile}
 
     xinstall -d -m 755 ${destroot}/Library/LaunchDaemons
     ln -sf ${launchfile} ${destroot}/Library/LaunchDaemons/
@@ -155,10 +134,10 @@ Health check: GET /healthz
 
 Service (launchd) plist:
 
-    /Library/LaunchDaemons/org.macports.${subport}.plist
+    /Library/LaunchDaemons/org.macports.${name}.plist
 
-    sudo port load ${subport}
-    sudo port unload ${subport}
+    sudo port load ${name}
+    sudo port unload ${name}
 
 Data directory: ${prefix}/var/lib/${name}
 Frontend SPA:   ${prefix}/share/${name}/frontend/dist

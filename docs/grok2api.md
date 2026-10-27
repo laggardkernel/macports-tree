@@ -1,13 +1,13 @@
 # grok2api 2xx account cooldown policy
 
-The `grok2api` and `grok2api-devel` ports unconditionally suppress account
-health changes caused after an upstream 2xx response. Upstream has no single
-configuration switch that covers every affected path, so the ports carry
+The `grok2api` port unconditionally suppresses account health changes caused
+after an upstream 2xx response. Upstream has no single configuration switch
+that covers every affected path, so the port carries
 `patch-disable-2xx-account-cooldown.diff`.
 
 No cooldown setting is required to enable this downstream policy. Values such
 as `qualityGuard.requestRetry.idleAccountCooldown` and `accountCooldown` cannot
-re-enable the suppressed 2xx account penalties in these patched ports.
+re-enable the suppressed 2xx account penalties in this patched port.
 
 ## Covered 2xx paths
 
@@ -43,7 +43,7 @@ Upstream cooldown configuration retains its original defaults and validation.
 For example, `idleAccountCooldown` still defaults to `15m`. The
 `qualityGuard.requestRetry.enabled` setting still controls stream withholding
 and retry, but missing-thinking account cooldown/disable writes are always
-suppressed by these patched ports.
+suppressed by this patched port.
 
 ## Existing state
 
