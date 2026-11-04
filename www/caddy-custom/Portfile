@@ -4,7 +4,7 @@ PortSystem          1.0
 PortGroup           golang 1.0
 
 name                caddy-custom
-go.setup            github.com/caddyserver/caddy 2.11.7 v
+go.setup            github.com/caddyserver/caddy 2.11.9 v
 revision            0
 categories          www
 license             Apache-2 Nomirror

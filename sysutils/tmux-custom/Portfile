@@ -16,8 +16,8 @@ if {${subport} eq ${name}} {
     github.livecheck.regex {([0-9.]+[a-z]?)}
 }
 subport tmux-devel-custom {
-    github.setup    tmux tmux a73616d781f2af13085691c741cfb0780d365328
-    version         20261026-[string range ${github.version} 0 6]
+    github.setup    tmux tmux 399d53b1579d286e323f1de4338469a5aeb6b5cf
+    version         20261109-[string range ${github.version} 0 6]
     revision        0
     conflicts       tmux
 
