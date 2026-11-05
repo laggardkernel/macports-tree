@@ -1,6 +1,6 @@
 --- bridge/pairing.ts
 +++ bridge/pairing.ts
-@@ -713,7 +713,7 @@
+@@ -715,7 +715,7 @@
     * which every gated request asks.
     */
    enforced(): boolean {
@@ -11,7 +11,7 @@
    /**
 --- bridge/server.ts
 +++ bridge/server.ts
-@@ -1126,7 +1126,7 @@
+@@ -1442,7 +1442,7 @@
    const pairingGate: PairingGate | undefined =
      pairing === undefined
        ? undefined
