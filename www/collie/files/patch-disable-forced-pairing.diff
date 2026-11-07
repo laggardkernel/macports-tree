@@ -11,7 +11,7 @@
    /**
 --- bridge/server.ts
 +++ bridge/server.ts
-@@ -1442,7 +1442,7 @@
+@@ -1451,7 +1451,7 @@
    const pairingGate: PairingGate | undefined =
      pairing === undefined
        ? undefined

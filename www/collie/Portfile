@@ -3,7 +3,7 @@
 PortSystem          1.0
 PortGroup           github 1.0
 
-github.setup        AltanS collie 1.26.3 v
+github.setup        AltanS collie 1.27.1 v
 revision            0
 github.tarball_from archive
 
