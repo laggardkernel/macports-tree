@@ -51,7 +51,7 @@ build {
     system -W ${worksrcpath}/web "${prefix}/bin/bun run build"
 
     ui_info "Installing collie compile deps (bun)"
-    system -W ${worksrcpath} "${prefix}/bin/bun install --frozen-lockfile"
+    system -W ${worksrcpath} "${prefix}/bin/bun install --frozen-lockfile --production --no-progress"
 
     ui_info "Compiling collie CLI (bun --compile)"
     xinstall -d ${worksrcpath}/bin

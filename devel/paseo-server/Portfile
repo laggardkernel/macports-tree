@@ -43,11 +43,12 @@ build {
     set packs ${workpath}/paseo-packs
     file mkdir ${packs}
     file mkdir ${node_venv.workpath_dir}
-    set npm "env ONNXRUNTIME_NODE_INSTALL=skip ${prefix}/bin/npm"
+    set npm_env "env ONNXRUNTIME_NODE_INSTALL=skip ELECTRON_SKIP_BINARY_DOWNLOAD=1 PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1"
+    set npm "${npm_env} ${prefix}/bin/npm"
 
     ui_info "npm ci"
     system -W ${worksrcpath} \
-        "${npm} ci"
+        "${npm} ci --no-audit --no-fund"
 
     ui_info "npm pack workspaces"
     system -W ${worksrcpath} \
@@ -63,7 +64,7 @@ build {
 
     set tgzs [glob ${packs}/*.tgz]
     ui_info "npm install packed workspaces"
-    system "${npm} install --global \
+    system "${npm} install --global --no-audit --no-fund \
         --prefix=${node_venv.workpath_dir} ${tgzs}"
 
     set webui ${node_venv.workpath_dir}/lib/node_modules/@getpaseo/server/dist/server/web-ui/index.html
