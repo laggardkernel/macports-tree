@@ -15,7 +15,7 @@ long_description    反代音源解锁网易云音乐客户端变灰歌曲
 # homepage            https://github.com/nondanee/UnblockNeteaseMusic
 homepage            https://github.com/UnblockNeteaseMusic/server
 
-github.setup        UnblockNeteaseMusic server 0.29.0 v
+github.setup        UnblockNeteaseMusic server 0.30.0 v
 revision            0
 github.tarball_from archive
 checksum.skip       yes
@@ -123,6 +123,12 @@ Service listens on 16300, 16301 by default. Options are written in
     /Library/LaunchDaemons/org.macports.${name}.plist
 
 Current provider order set in the service is: pyncmd, kuwo
+
+Upstream replaced the root CA and default certificate. Remove the old root CA
+and install the new root CA in your system keychain and Netease Cloud Music
+client:
+
+    ${prefix}/libexec/${name}/lib/ca.crt
 "
 
 # IPs
