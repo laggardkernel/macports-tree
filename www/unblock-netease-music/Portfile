@@ -123,12 +123,6 @@ Service listens on 16300, 16301 by default. Options are written in
     /Library/LaunchDaemons/org.macports.${name}.plist
 
 Current provider order set in the service is: pyncmd, kuwo
-
-Upstream replaced the root CA and default certificate. Remove the old root CA
-and install the new root CA in your system keychain and Netease Cloud Music
-client:
-
-    ${prefix}/libexec/${name}/lib/ca.crt
 "
 
 # IPs
