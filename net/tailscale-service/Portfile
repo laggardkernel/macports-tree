@@ -19,6 +19,7 @@ set orig_name       tailscale
 archivefetch        {}
 fetch               {}
 checksum.skip       yes
+livecheck.type      none
 extract             {}
 use_configure       no
 build               {}

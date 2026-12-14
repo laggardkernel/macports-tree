@@ -1,0 +1,8 @@
+version: '2.12.7'
+prefix: '/opt/local'
+variants:
+  select: []
+  deselect: []
+sources:
+  - 'rsync://rsync.macports.org/macports/release/tarballs/ports.tar'
+ports: []

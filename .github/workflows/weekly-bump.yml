@@ -1,0 +1,159 @@
+name: Weekly Version Bump & AI Review
+
+on:
+  schedule:
+    - cron: '0 5 * * 1' # Monday 13:00 Beijing Time / 05:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: weekly-bump
+  cancel-in-progress: false
+
+jobs:
+  weekly-bump:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout master
+        uses: actions/checkout@v4
+        with:
+          ref: master
+          path: repo
+
+      - name: Setup MacPorts (cached)
+        uses: melusina-org/setup-macports@v1
+        with:
+          parameters: 'repo/.github/parameters/setup-macports.yaml'
+          cache: 'enable'
+
+      - name: Register local ports tree & run parallel port livecheck
+        id: livecheck
+        working-directory: repo
+        run: |
+          export PATH="/opt/local/bin:/opt/local/sbin:$PATH"
+          REPO_DIR="$GITHUB_WORKSPACE/repo"
+
+          # Allow macports user (euid 502) to traverse runner directories during `sudo port -d patch`
+          dir="$REPO_DIR"
+          while [ "$dir" != "/" ] && [ "$dir" != "/Users" ]; do
+            chmod a+x "$dir" 2>/dev/null || true
+            dir="$(dirname "$dir")"
+          done
+
+          # Idempotently prepend local checkout ahead of upstream ports tree (no [default]; official source keeps [default])
+          sudo env REPO_DIR="$REPO_DIR" python3 - <<'PY'
+          import os
+          conf = "/opt/local/etc/macports/sources.conf"
+          entry = f"file://{os.environ['REPO_DIR']}"
+          lines = [
+              l for l in open(conf).read().splitlines()
+              if l.strip() not in (entry, f"{entry} [default]")
+          ]
+          with open(conf, "w") as f:
+              f.write(entry + "\n" + "\n".join(lines) + "\n")
+          PY
+
+          # Generate local PortIndex (gitignored; removed before PR creation)
+          portindex -e .
+
+          # Mirror local `port-livecheck -d .` in parallel (-v emits "seems to be up to date" for healthy ports)
+          cut -d ' ' -f 1 < PortIndex.quick \
+            | xargs -n 1 -P 6 port -v livecheck 2>&1 \
+            | tee /tmp/livecheck-raw.txt || true
+
+          if ! grep -qE 'seems to (be up to date|have been updated)' /tmp/livecheck-raw.txt; then
+            echo "::error::port livecheck produced no valid results; check /tmp/livecheck-raw.txt output above."
+            exit 1
+          fi
+
+          grep 'seems to have been updated' /tmp/livecheck-raw.txt > /tmp/livecheck-updates.txt || true
+          COUNT=$(wc -l < /tmp/livecheck-updates.txt | tr -d ' ')
+          echo "outdated_count=$COUNT" >> "$GITHUB_OUTPUT"
+          echo "Found $COUNT outdated ports/subports"
+
+      - name: Install & configure OpenCode CLI
+        if: steps.livecheck.outputs.outdated_count != '0'
+        env:
+          AI_CANONICAL: ${{ vars.AI_CANONICAL || 'anthropic' }}
+          AI_BASE_URL: ${{ vars.AI_BASE_URL || 'https://api.deepseek.com/anthropic' }}
+          AI_MODEL: ${{ vars.AI_MODEL || 'deepseek-flash' }}
+        run: |
+          npm install -g @opencode/cli@2
+          opencode --version
+          mkdir -p "$HOME/.config/opencode"
+          python3 - <<'PY'
+          import json, os
+          model = os.environ["AI_MODEL"]
+          cfg = {
+              "update": "disable",
+              "providers": {
+                  "custom": {
+                      "name": "Custom AI Provider",
+                      "canonical": os.environ["AI_CANONICAL"],
+                      "settings": {
+                          "baseURL": os.environ["AI_BASE_URL"],
+                          "apiKey": "{env:AI_API_KEY}",
+                      },
+                      "models": {
+                          model: {
+                              "name": model,
+                              "modelID": model,
+                              "capabilities": {
+                                  "tools": True,
+                                  "input": ["text"],
+                                  "output": ["text"],
+                              },
+                              "limit": {"context": 1000000, "output": 65536},
+                          }
+                      },
+                  }
+              },
+          }
+          with open(os.path.expanduser("~/.config/opencode/opencode.json"), "w") as f:
+              json.dump(cfg, f, indent=2)
+          PY
+
+      - name: AI Bump, Major/Minor Summary & Build/Patch Audit
+        if: steps.livecheck.outputs.outdated_count != '0'
+        working-directory: repo
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+          AI_MODEL: ${{ vars.AI_MODEL || 'deepseek-flash' }}
+        run: |
+          export PATH="/opt/local/bin:/opt/local/sbin:$PATH"
+          opencode --standalone run --auto --archived \
+            --model "custom/${AI_MODEL}" \
+            "$(cat .github/prompts/weekly-bump.md)"
+          [ -s /tmp/pr-body.md ] || git diff --stat > /tmp/pr-body.md
+          # Remove generated index & work directories before PR creation
+          rm -f PortIndex PortIndex.quick
+          sudo rm -rf */*/work
+
+      - name: Open or Update Rolling PR to master
+        id: pr
+        if: steps.livecheck.outputs.outdated_count != '0'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          path: repo
+          token: ${{ secrets.GITHUB_TOKEN }}
+          base: master
+          branch: ci/weekly-version-bump
+          commit-message: "chore: weekly version bump"
+          title: "chore: weekly version bump"
+          body-path: /tmp/pr-body.md
+          add-paths: |
+            */*/Portfile
+            */*/files/*
+            _resources
+          delete-branch: true
+
+      - name: Verify PR was created or updated
+        if: steps.livecheck.outputs.outdated_count != '0' && steps.pr.outputs.pull-request-operation == 'none'
+        run: |
+          echo "::error::Found ${{ steps.livecheck.outputs.outdated_count }} outdated ports/subports, but create-pull-request performed no operation (pull-request-operation=none)."
+          exit 1

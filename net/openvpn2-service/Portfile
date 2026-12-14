@@ -20,6 +20,7 @@ set orig_name [join [lrange [split ${name} -] 0 end-1] -]
 archivefetch        {}
 fetch               {}
 checksum.skip       yes
+livecheck.type      none
 extract             {}
 use_configure       no
 build               {}
