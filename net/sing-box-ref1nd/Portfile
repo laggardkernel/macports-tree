@@ -5,7 +5,7 @@ PortGroup           golang 1.0
 
 name                sing-box-ref1nd
 if {${subport} eq ${name}} {
-    go.setup        github.com/reF1nd/sing-box 1.14.8-reF1nd v
+    go.setup        github.com/reF1nd/sing-box 1.14.9-reF1nd v
     revision        0
     conflicts       sing-box-ref1nd-devel
 
@@ -13,7 +13,7 @@ if {${subport} eq ${name}} {
     livecheck.regex {refs/tags/v(\d+(\.\d+)*-reF1nd(\.\d+)?)\.tar\.gz}
 }
 subport sing-box-ref1nd-devel {
-    go.setup        github.com/reF1nd/sing-box 1.15.0-alpha.17-reF1nd v
+    go.setup        github.com/reF1nd/sing-box 1.15.0-beta.1-reF1nd v
     revision        0
     conflicts       sing-box-ref1nd
     livecheck.type  regex
@@ -47,7 +47,6 @@ go.offline_build    no
 # 20260901
 # naive outbound requires macos >= 12
 set build_tags {
-    with_gvisor
     with_quic
     with_dhcp
     with_wireguard
@@ -64,6 +63,12 @@ set build_tags {
     with_openconnect
     badlinkname
     tfogo_checklinkname0
+}
+# Upstream 1.15 removed gVisor (with_gvisor) and added IKEv2 (with_ikev2).
+if {${subport} eq ${name}} {
+    lappend build_tags with_gvisor
+} else {
+    lappend build_tags with_ikev2
 }
 build.args          -v -trimpath \
                     -tags "[join ${build_tags} ,]" \
