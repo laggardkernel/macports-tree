@@ -5,7 +5,7 @@ PortGroup           github 1.0
 PortGroup           node_venv 1.0
 
 name                paseo-server
-github.setup        getpaseo paseo 0.21.3 v
+github.setup        getpaseo paseo 0.22.2 v
 revision            0
 github.tarball_from archive
 

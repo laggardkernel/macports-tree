@@ -13,7 +13,7 @@ if {${subport} eq ${name}} {
     livecheck.regex {refs/tags/v(\d+(\.\d+)*-reF1nd(\.\d+)?)\.tar\.gz}
 }
 subport sing-box-ref1nd-devel {
-    go.setup        github.com/reF1nd/sing-box 1.15.0-beta.1-reF1nd v
+    go.setup        github.com/reF1nd/sing-box 1.15.0-beta.2-reF1nd v
     revision        0
     conflicts       sing-box-ref1nd
     livecheck.type  regex
@@ -44,7 +44,7 @@ go.offline_build    no
 # https://github.com/SagerNet/sing-box/blob/dev-next/.github/workflows/build.yml
 # https://github.com/SagerNet/sing-box/blob/testing/release/DEFAULT_BUILD_TAGS
 # https://github.com/SagerNet/sing-box/blob/testing/release/LDFLAGS
-# 20260901
+# 20261221
 # naive outbound requires macos >= 12
 set build_tags {
     with_quic
@@ -54,8 +54,6 @@ set build_tags {
     with_acme
     with_clash_api
     with_tailscale
-    with_ccm
-    with_ocm
     with_cloudflared
     with_naive_outbound
     with_usbip
@@ -64,11 +62,12 @@ set build_tags {
     badlinkname
     tfogo_checklinkname0
 }
-# Upstream 1.15 removed gVisor (with_gvisor) and added IKEv2 (with_ikev2).
+# Upstream 1.15 removed gVisor (with_gvisor); beta.2 removed CCM/OCM
+# (with_ccm/with_ocm) and added IKEv2 (with_ikev2) and SSTP (with_sstp).
 if {${subport} eq ${name}} {
-    lappend build_tags with_gvisor
+    lappend build_tags with_gvisor with_ccm with_ocm
 } else {
-    lappend build_tags with_ikev2
+    lappend build_tags with_ikev2 with_sstp
 }
 build.args          -v -trimpath \
                     -tags "[join ${build_tags} ,]" \
