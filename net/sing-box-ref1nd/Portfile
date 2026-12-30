@@ -5,7 +5,7 @@ PortGroup           golang 1.0
 
 name                sing-box-ref1nd
 if {${subport} eq ${name}} {
-    go.setup        github.com/reF1nd/sing-box 1.14.9-reF1nd v
+    go.setup        github.com/reF1nd/sing-box 1.14.11-reF1nd v
     revision        0
     conflicts       sing-box-ref1nd-devel
 
@@ -13,7 +13,7 @@ if {${subport} eq ${name}} {
     livecheck.regex {refs/tags/v(\d+(\.\d+)*-reF1nd(\.\d+)?)\.tar\.gz}
 }
 subport sing-box-ref1nd-devel {
-    go.setup        github.com/reF1nd/sing-box 1.15.0-beta.2-reF1nd v
+    go.setup        github.com/reF1nd/sing-box 1.15.0-beta.7-reF1nd v
     revision        0
     conflicts       sing-box-ref1nd
     livecheck.type  regex
@@ -44,7 +44,7 @@ go.offline_build    no
 # https://github.com/SagerNet/sing-box/blob/dev-next/.github/workflows/build.yml
 # https://github.com/SagerNet/sing-box/blob/testing/release/DEFAULT_BUILD_TAGS
 # https://github.com/SagerNet/sing-box/blob/testing/release/LDFLAGS
-# 20261221
+# 20261230
 # naive outbound requires macos >= 12
 set build_tags {
     with_quic
@@ -62,12 +62,14 @@ set build_tags {
     badlinkname
     tfogo_checklinkname0
 }
-# Upstream 1.15 removed gVisor (with_gvisor); beta.2 removed CCM/OCM
-# (with_ccm/with_ocm) and added IKEv2 (with_ikev2) and SSTP (with_sstp).
+# Upstream 1.15 removed gVisor (with_gvisor); CCM/OCM (with_ccm/with_ocm)
+# were removed from both branches, replaced on 1.14 by http2legacy.
+# beta.2 added IKEv2 (with_ikev2) and SSTP (with_sstp); beta.7 added NetBird
+# (with_netbird).
 if {${subport} eq ${name}} {
-    lappend build_tags with_gvisor with_ccm with_ocm
+    lappend build_tags with_gvisor http2legacy
 } else {
-    lappend build_tags with_ikev2 with_sstp
+    lappend build_tags with_netbird with_ikev2 with_sstp
 }
 build.args          -v -trimpath \
                     -tags "[join ${build_tags} ,]" \
